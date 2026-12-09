@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { ProjectsBrowser } from "@/components/public/ProjectsBrowser";
+import { Badge } from "@/components/ui/Badge";
+import { Skeleton } from "@/components/ui/Feedback";
+import { getPublicProfile, getPublicProjects } from "@/lib/api/public-client";
+import { publicEnv } from "@/lib/env";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getPublicProfile();
+  return buildPageMetadata({
+    siteUrl: publicEnv.siteUrl,
+    siteName: profile?.fullName ?? publicEnv.appName,
+    path: "/projects",
+    title: "Projects",
+    description:
+      "Case studies, architecture breakdowns, and production software engineering work.",
+  });
+}
+
+async function ProjectsListContent() {
+  const projectsPage = await getPublicProjects(0, 50);
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <div className="max-w-2xl space-y-3">
+        <Badge variant="accent">Case Studies</Badge>
+        <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
+          Engineering Projects
+        </h1>
+        <p className="text-base text-[var(--text-secondary)]">
+          Selected systems, full-stack applications, and architectural case studies.
+        </p>
+      </div>
+
+      <ProjectsBrowser projects={projectsPage.content} />
+    </div>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl space-y-6 px-4 py-16 sm:px-6 lg:px-8">
+          <Skeleton className="h-16 w-1/3" />
+          <div className="grid gap-6 md:grid-cols-3">
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+            <Skeleton className="h-72" />
+          </div>
+        </div>
+      }
+    >
+      <ProjectsListContent />
+    </Suspense>
+  );
+}

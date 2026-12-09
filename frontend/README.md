@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Developer Portfolio Platform — Frontend
 
-## Getting Started
+Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4 frontend for the Developer Portfolio Platform, backed by the Spring Boot 3.5.16 REST API, PostgreSQL 16, S3/MinIO media storage, and server-managed HTTP session + CSRF authentication.
 
-First, run the development server:
+## Routes
+
+### Public Portfolio (`src/app/(public)`)
+- `/` — Hero, availability & stats, engineering bio, skills by category, featured projects, experience timeline, latest articles, and contact CTA.
+- `/about` — Full biography, live portfolio snapshot, categorized skills, experience timeline, education, and resume download.
+- `/projects` & `/projects/[slug]` — Searchable/filterable project showcase and detailed case studies.
+- `/blog` & `/blog/[slug]` — Searchable/filterable technical articles with category/tag filtering and sanitized HTML rendering.
+- `/contact` — Direct contact channels and CSRF-protected inquiry form (`POST /api/v1/public/inquiries`).
+
+### Admin Console (`src/app/admin`)
+- `/admin/login` — Session-based admin login (`GET /api/v1/auth/csrf`, `POST /api/v1/auth/login`) with password visibility toggle and rate-limit error handling.
+- `/admin` — Live overview metrics (projects, blog posts, new inquiries).
+- `/admin/profile` — Developer profile, social links CRUD, and PDF resume upload/activation.
+- `/admin/projects` — Project CRUD, publish/unpublish/archive, feature toggle, and cover image picker.
+- `/admin/experience` — Experience and Education CRUD.
+- `/admin/skills` — Categorized skills CRUD.
+- `/admin/blog` — Markdown blog editor with live preview, publish/unpublish/archive, and category/tag management.
+- `/admin/media` — S3-backed media upload, preview, metadata editing, and deletion.
+- `/admin/inquiries` — Inquiry inbox, status/priority updates, and private admin notes.
+- `/admin/settings` — Runtime configuration & theme preferences (persistent backend settings endpoint pending).
+
+## Verification Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run typecheck
+npm run test
+npm run build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

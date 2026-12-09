@@ -39,7 +39,7 @@ server:
     session:
       timeout: ${SESSION_TIMEOUT:30m}
       cookie:
-        name: PORTFOLIO_SESSION
+        name: ${SESSION_COOKIE_NAME:PORTFOLIO_SESSION}
         http-only: true
         same-site: lax
         secure: ${SESSION_COOKIE_SECURE:true}

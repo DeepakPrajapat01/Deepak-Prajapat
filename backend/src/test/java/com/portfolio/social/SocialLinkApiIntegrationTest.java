@@ -18,6 +18,7 @@ import com.portfolio.shared.api.ApiConstants;
 import com.portfolio.social.domain.SocialLinkRepository;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,7 @@ class SocialLinkApiIntegrationTest {
 	private SocialLinkRepository socialLinkRepository;
 
 	@BeforeEach
+	@AfterEach
 	void cleanSocialLinks() {
 		socialLinkRepository.deleteAll();
 	}

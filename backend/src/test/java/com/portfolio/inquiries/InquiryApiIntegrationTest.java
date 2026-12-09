@@ -19,6 +19,7 @@ import com.portfolio.inquiries.domain.InquiryRepository;
 import com.portfolio.shared.api.ApiConstants;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,6 +62,7 @@ class InquiryApiIntegrationTest {
 	private InquiryNoteRepository noteRepository;
 
 	@BeforeEach
+	@AfterEach
 	void cleanInquiries() {
 		noteRepository.deleteAll();
 		inquiryRepository.deleteAll();

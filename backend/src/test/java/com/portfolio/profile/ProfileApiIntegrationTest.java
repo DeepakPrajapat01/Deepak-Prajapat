@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.portfolio.profile.domain.ProfileRepository;
 import com.portfolio.shared.api.ApiConstants;
 import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,7 @@ class ProfileApiIntegrationTest {
 	private ProfileRepository profileRepository;
 
 	@BeforeEach
+	@AfterEach
 	void cleanProfiles() {
 		profileRepository.deleteAll();
 	}

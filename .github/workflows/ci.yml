@@ -57,7 +57,9 @@ jobs:
 
       - name: Run Maven tests, Flyway migrations, and package
         working-directory: backend
-        run: ./mvnw -B clean package
+        run: |
+          chmod +x mvnw
+          ./mvnw -B clean package
 
   frontend:
     name: Frontend (Node 22 + Lint + Typecheck + Test + Build)
@@ -141,7 +143,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
 
       - name: Scan repository for vulnerabilities and secrets (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: fs
           scan-ref: .

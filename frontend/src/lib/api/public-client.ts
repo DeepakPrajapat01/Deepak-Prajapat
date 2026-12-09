@@ -2,8 +2,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import { publicEnv } from "@/lib/env";
 import type {
   PageResponse,
+  PublicBlogCategory,
   PublicBlogPostDetail,
   PublicBlogPostSummary,
+  PublicBlogTag,
   PublicEducation,
   PublicExperience,
   PublicProfile,
@@ -35,12 +37,7 @@ async function fetchPublicJson<T>(path: string): Promise<T | null> {
   }
 }
 
-export function buildPublicMediaUrl(mediaId: string | null | undefined): string | null {
-  if (!mediaId) {
-    return null;
-  }
-  return `${publicEnv.apiBaseUrl}/public/media/${encodeURIComponent(mediaId)}`;
-}
+export { buildPublicMediaUrl, buildPublicResumeUrl } from "./media-urls";
 
 export async function getPublicProfile(): Promise<PublicProfile | null> {
   "use cache";
@@ -80,13 +77,21 @@ export async function getPublicSocialLinks(): Promise<PublicSocialLink[]> {
 export async function getPublicProjects(
   page = 0,
   size = 50,
+  featured?: boolean,
 ): Promise<PageResponse<PublicProject>> {
   "use cache";
   cacheTag("public-projects");
   cacheLife({ stale: PUBLIC_CACHE_SECONDS, revalidate: PUBLIC_CACHE_SECONDS, expire: 3600 });
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  });
+  if (typeof featured === "boolean") {
+    params.set("featured", String(featured));
+  }
   return (
     (await fetchPublicJson<PageResponse<PublicProject>>(
-      `/public/projects?page=${page}&size=${size}`,
+      `/public/projects?${params.toString()}`,
     )) ?? {
       content: [],
       page: 0,
@@ -107,13 +112,25 @@ export async function getPublicProjectBySlug(slug: string): Promise<PublicProjec
 export async function getPublicBlogPosts(
   page = 0,
   size = 50,
+  category?: string,
+  tag?: string,
 ): Promise<PageResponse<PublicBlogPostSummary>> {
   "use cache";
   cacheTag("public-blog-posts");
   cacheLife({ stale: PUBLIC_CACHE_SECONDS, revalidate: PUBLIC_CACHE_SECONDS, expire: 3600 });
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  });
+  if (category) {
+    params.set("category", category);
+  }
+  if (tag) {
+    params.set("tag", tag);
+  }
   return (
     (await fetchPublicJson<PageResponse<PublicBlogPostSummary>>(
-      `/public/blog-posts?page=${page}&size=${size}`,
+      `/public/blog-posts?${params.toString()}`,
     )) ?? {
       content: [],
       page: 0,
@@ -133,4 +150,18 @@ export async function getPublicBlogPostBySlug(
   return fetchPublicJson<PublicBlogPostDetail>(
     `/public/blog-posts/${encodeURIComponent(slug)}`,
   );
+}
+
+export async function getPublicBlogCategories(): Promise<PublicBlogCategory[]> {
+  "use cache";
+  cacheTag("public-blog-categories");
+  cacheLife({ stale: PUBLIC_CACHE_SECONDS, revalidate: PUBLIC_CACHE_SECONDS, expire: 3600 });
+  return (await fetchPublicJson<PublicBlogCategory[]>("/public/blog-categories")) ?? [];
+}
+
+export async function getPublicBlogTags(): Promise<PublicBlogTag[]> {
+  "use cache";
+  cacheTag("public-blog-tags");
+  cacheLife({ stale: PUBLIC_CACHE_SECONDS, revalidate: PUBLIC_CACHE_SECONDS, expire: 3600 });
+  return (await fetchPublicJson<PublicBlogTag[]>("/public/blog-tags")) ?? [];
 }

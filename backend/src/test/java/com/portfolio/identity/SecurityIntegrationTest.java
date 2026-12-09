@@ -16,6 +16,7 @@ import com.portfolio.identity.domain.AdminUserRepository;
 import com.portfolio.shared.api.ApiConstants;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +49,7 @@ class SecurityIntegrationTest {
 	private PasswordEncoder passwordEncoder;
 
 	@BeforeEach
+	@AfterEach
 	void setUpOwner() {
 		adminUserRepository.deleteAll();
 		adminUserRepository.save(new AdminUser(

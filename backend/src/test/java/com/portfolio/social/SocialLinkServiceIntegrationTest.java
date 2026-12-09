@@ -12,6 +12,7 @@ import com.portfolio.social.domain.SocialLinkRepository;
 import com.portfolio.social.service.SocialLinkService;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,7 @@ class SocialLinkServiceIntegrationTest {
 	private SocialLinkRepository socialLinkRepository;
 
 	@BeforeEach
+	@AfterEach
 	void cleanSocialLinks() {
 		socialLinkRepository.deleteAll();
 	}

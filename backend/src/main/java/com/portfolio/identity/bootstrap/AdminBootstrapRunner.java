@@ -42,6 +42,7 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 
 	public boolean provisionOwnerIfConfigured() {
 		if (adminUserRepository.count() > 0) {
+			warnIfConfiguredEmailDiffers();
 			log.debug("Owner account already provisioned; skipping bootstrap");
 			return false;
 		}
@@ -86,6 +87,23 @@ public class AdminBootstrapRunner implements ApplicationRunner {
 		adminUserRepository.save(owner);
 		log.info("Provisioned initial owner account for email={}", normalizedEmail);
 		return true;
+	}
+
+	private void warnIfConfiguredEmailDiffers() {
+		if (isBlank(properties.email())) {
+			return;
+		}
+		String configuredEmail = AdminUser.normalizeEmail(properties.email());
+		if (adminUserRepository.findByEmailIgnoreCase(configuredEmail).isEmpty()) {
+			String existingEmails = adminUserRepository.findAll().stream()
+					.map(AdminUser::getEmail)
+					.reduce((a, b) -> a + ", " + b)
+					.orElse("<unknown>");
+			log.warn(
+					"Owner account already exists (email={}); skipping bootstrap even though ADMIN_BOOTSTRAP_EMAIL ({}) differs. Existing administrators are never silently replaced.",
+					existingEmails,
+					configuredEmail);
+		}
 	}
 
 	private boolean isBlank(String value) {

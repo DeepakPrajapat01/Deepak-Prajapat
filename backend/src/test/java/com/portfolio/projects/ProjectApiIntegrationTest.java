@@ -21,6 +21,7 @@ import com.portfolio.projects.domain.ProjectRepository;
 import com.portfolio.shared.api.ApiConstants;
 import jakarta.servlet.http.Cookie;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +66,7 @@ class ProjectApiIntegrationTest {
 	private MediaAssetRepository mediaAssetRepository;
 
 	@BeforeEach
+	@AfterEach
 	void cleanProjects() {
 		projectRepository.deleteAll();
 		mediaAssetRepository.deleteAll();

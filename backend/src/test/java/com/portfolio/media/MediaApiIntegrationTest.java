@@ -28,6 +28,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.UUID;
 import javax.imageio.ImageIO;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,7 @@ class MediaApiIntegrationTest {
 	private ObjectStorageService objectStorageService;
 
 	@BeforeEach
+	@AfterEach
 	void cleanAll() {
 		blogPostRepository.deleteAll();
 		projectRepository.deleteAll();

@@ -1,0 +1,155 @@
+import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { JsonLd } from "@/components/JsonLd";
+import { OptimizedImage } from "@/components/OptimizedImage";
+import { Badge } from "@/components/ui/Badge";
+import { Skeleton } from "@/components/ui/Feedback";
+import {
+  buildPublicMediaUrl,
+  getPublicBlogPostBySlug,
+  getPublicProfile,
+} from "@/lib/api/public-client";
+import { publicEnv } from "@/lib/env";
+import { formatDate } from "@/lib/format";
+import { buildBlogPostMetadata, buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBlogPostJsonLd } from "@/lib/seo/structured-data";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const [post, profile] = await Promise.all([
+    getPublicBlogPostBySlug(slug),
+    getPublicProfile(),
+  ]);
+  const siteName = profile?.fullName ?? publicEnv.appName;
+  if (!post) {
+    return buildPageMetadata({
+      siteUrl: publicEnv.siteUrl,
+      siteName,
+      path: `/blog/${slug}`,
+      title: "Article Not Found",
+      description: "The requested article could not be found.",
+    });
+  }
+  return buildBlogPostMetadata(post, publicEnv.siteUrl, siteName);
+}
+
+async function BlogPostDetailContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const [post, profile] = await Promise.all([
+    getPublicBlogPostBySlug(slug),
+    getPublicProfile(),
+  ]);
+
+  if (!post) {
+    notFound();
+  }
+
+  const coverUrl = buildPublicMediaUrl(post.coverMediaId);
+  const postJsonLd = buildBlogPostJsonLd(
+    post,
+    publicEnv.siteUrl,
+    profile?.fullName ?? publicEnv.appName,
+  );
+
+  return (
+    <>
+      <JsonLd data={postJsonLd} />
+      <article className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[#635BFF]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to all articles
+          </Link>
+        </div>
+
+        <header className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-secondary)]">
+            {post.categories.map((cat) => (
+              <Badge key={cat.slug} variant="cyan">
+                {cat.name}
+              </Badge>
+            ))}
+            {post.publishedAt ? (
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                {formatDate(post.publishedAt)}
+              </span>
+            ) : null}
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              {post.readingTimeMinutes} min read
+            </span>
+          </div>
+
+          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
+            {post.title}
+          </h1>
+
+          <p className="text-lg leading-relaxed text-[var(--text-secondary)]">
+            {post.excerpt}
+          </p>
+
+          {post.tags.length > 0 ? (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {post.tags.map((tag) => (
+                <Badge key={tag.slug} variant="default">
+                  #{tag.name}
+                </Badge>
+              ))}
+            </div>
+          ) : null}
+        </header>
+
+        {coverUrl ? (
+          <div className="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-sm">
+            <OptimizedImage
+              src={coverUrl}
+              alt={post.title}
+              priority
+              className="aspect-video w-full object-cover"
+            />
+          </div>
+        ) : null}
+
+        {/* Server-sanitized HTML rendered safely via backend allowlist */}
+        <div
+          className="article-prose rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-10"
+          dangerouslySetInnerHTML={{ __html: post.renderedHtml }}
+        />
+      </article>
+    </>
+  );
+}
+
+export default function BlogPostDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-3xl space-y-6 px-4 py-16 sm:px-6 lg:px-8">
+          <Skeleton className="h-12 w-3/4" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      }
+    >
+      <BlogPostDetailContent params={params} />
+    </Suspense>
+  );
+}

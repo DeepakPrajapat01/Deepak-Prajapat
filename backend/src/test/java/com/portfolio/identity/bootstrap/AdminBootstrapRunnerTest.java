@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.portfolio.identity.domain.AdminUser;
 import com.portfolio.identity.domain.AdminUserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ class AdminBootstrapRunnerTest {
 	private PasswordEncoder passwordEncoder;
 
 	@BeforeEach
+	@AfterEach
 	void cleanUsers() {
 		adminUserRepository.deleteAll();
 	}
@@ -102,5 +104,28 @@ class AdminBootstrapRunnerTest {
 		assertThatThrownBy(runner::provisionOwnerIfConfigured)
 				.isInstanceOf(IllegalStateException.class)
 				.hasMessageContaining("valid email");
+	}
+
+	@Test
+	void doesNotReplaceExistingOwnerWhenConfiguredEmailDiffers() {
+		AdminBootstrapProperties initialProps = new AdminBootstrapProperties(
+				"existing@example.com",
+				"StrongBootstrapPass123!",
+				"Existing Owner");
+		AdminBootstrapRunner initialRunner =
+				new AdminBootstrapRunner(initialProps, adminUserRepository, passwordEncoder);
+		assertThat(initialRunner.provisionOwnerIfConfigured()).isTrue();
+
+		AdminBootstrapProperties differentProps = new AdminBootstrapProperties(
+				"new-owner@example.com",
+				"AnotherStrongPass456!",
+				"New Owner");
+		AdminBootstrapRunner differentRunner =
+				new AdminBootstrapRunner(differentProps, adminUserRepository, passwordEncoder);
+
+		assertThat(differentRunner.provisionOwnerIfConfigured()).isFalse();
+		assertThat(adminUserRepository.count()).isEqualTo(1L);
+		assertThat(adminUserRepository.findByEmailIgnoreCase("existing@example.com")).isPresent();
+		assertThat(adminUserRepository.findByEmailIgnoreCase("new-owner@example.com")).isEmpty();
 	}
 }

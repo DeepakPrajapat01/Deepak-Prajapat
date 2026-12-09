@@ -11,6 +11,7 @@ import com.portfolio.profile.domain.ProfileRepository;
 import com.portfolio.profile.service.ProfileService;
 import com.portfolio.shared.exception.ResourceNotFoundException;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,7 @@ class ProfileServiceIntegrationTest {
 	private ProfileRepository profileRepository;
 
 	@BeforeEach
+	@AfterEach
 	void cleanProfiles() {
 		profileRepository.deleteAll();
 	}
