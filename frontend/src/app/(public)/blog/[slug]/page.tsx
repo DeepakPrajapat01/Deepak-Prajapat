@@ -1,4 +1,4 @@
-import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Calendar, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,11 +9,12 @@ import { Skeleton } from "@/components/ui/Feedback";
 import {
   buildPublicMediaUrl,
   getPublicBlogPostBySlug,
+  getPublicBranding,
   getPublicProfile,
 } from "@/lib/api/public-client";
 import { publicEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
-import { buildBlogPostMetadata, buildPageMetadata } from "@/lib/seo/metadata";
+import { buildBlogPostMetadata, buildFaviconMetadata, buildPageMetadata } from "@/lib/seo/metadata";
 import { buildBlogPostJsonLd } from "@/lib/seo/structured-data";
 
 export async function generateMetadata({
@@ -22,11 +23,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const [post, profile] = await Promise.all([
+  const [post, profile, branding] = await Promise.all([
     getPublicBlogPostBySlug(slug),
     getPublicProfile(),
+    getPublicBranding(),
   ]);
   const siteName = profile?.fullName ?? publicEnv.appName;
+  const icons = buildFaviconMetadata(branding, publicEnv.apiBaseUrl);
   if (!post) {
     return buildPageMetadata({
       siteUrl: publicEnv.siteUrl,
@@ -34,9 +37,10 @@ export async function generateMetadata({
       path: `/blog/${slug}`,
       title: "Article Not Found",
       description: "The requested article could not be found.",
+      icons,
     });
   }
-  return buildBlogPostMetadata(post, publicEnv.siteUrl, siteName);
+  return buildBlogPostMetadata(post, publicEnv.siteUrl, siteName, undefined, icons);
 }
 
 async function BlogPostDetailContent({
@@ -135,6 +139,23 @@ async function BlogPostDetailContent({
           className="article-prose"
           dangerouslySetInnerHTML={{ __html: post.renderedHtml }}
         />
+
+        <footer className="flex flex-col justify-between gap-4 border-t border-[var(--border-color)] pt-8 sm:flex-row sm:items-center">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            All articles
+          </Link>
+          <Link
+            href="/contact"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
+          >
+            Have thoughts on this article? Contact me
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </footer>
       </article>
     </>
   );

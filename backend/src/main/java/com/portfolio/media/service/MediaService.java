@@ -2,6 +2,8 @@ package com.portfolio.media.service;
 
 import com.portfolio.blog.domain.BlogPost;
 import com.portfolio.blog.domain.BlogPostRepository;
+import com.portfolio.branding.domain.SiteBranding;
+import com.portfolio.branding.domain.SiteBrandingRepository;
 import com.portfolio.media.api.AdminMediaResponse;
 import com.portfolio.media.api.MediaUsageReference;
 import com.portfolio.media.api.MediaUsageResponse;
@@ -58,6 +60,7 @@ public class MediaService {
 	private final BlogPostRepository blogPostRepository;
 	private final ResumeAssetRepository resumeAssetRepository;
 	private final ProfileRepository profileRepository;
+	private final SiteBrandingRepository siteBrandingRepository;
 	private final TransactionTemplate requiresNewTransactionTemplate;
 	private final TransactionTemplate notSupportedTransactionTemplate;
 
@@ -69,6 +72,7 @@ public class MediaService {
 			BlogPostRepository blogPostRepository,
 			ResumeAssetRepository resumeAssetRepository,
 			ProfileRepository profileRepository,
+			SiteBrandingRepository siteBrandingRepository,
 			PlatformTransactionManager transactionManager) {
 		this.mediaAssetRepository = mediaAssetRepository;
 		this.objectStorageService = objectStorageService;
@@ -77,6 +81,7 @@ public class MediaService {
 		this.blogPostRepository = blogPostRepository;
 		this.resumeAssetRepository = resumeAssetRepository;
 		this.profileRepository = profileRepository;
+		this.siteBrandingRepository = siteBrandingRepository;
 		this.requiresNewTransactionTemplate = new TransactionTemplate(transactionManager);
 		this.requiresNewTransactionTemplate.setPropagationBehavior(
 				TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -297,6 +302,14 @@ public class MediaService {
 					profile.getId(),
 					profile.getFullName(),
 					profile.getPortraitMode().name()));
+		}
+
+		for (SiteBranding branding : siteBrandingRepository.findAllByFaviconMediaId(mediaId)) {
+			references.add(new MediaUsageReference(
+					"SITE_FAVICON",
+					branding.getId(),
+					"Website Favicon",
+					"ACTIVE"));
 		}
 
 		return new MediaUsageResponse(!references.isEmpty(), List.copyOf(references));

@@ -305,9 +305,9 @@ export default function AdminBlogPage() {
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 statusFilter === status
-                  ? "bg-[#635BFF] text-white"
+                  ? "bg-[var(--accent-primary)] text-white"
                   : "border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -327,7 +327,7 @@ export default function AdminBlogPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search posts..."
             aria-label="Search blog posts"
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] focus:border-[#635BFF] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
       </div>
@@ -491,7 +491,7 @@ export default function AdminBlogPage() {
                   onClick={() => setEditorTab("write")}
                   className={`rounded-md px-3 py-1 text-xs font-medium ${
                     editorTab === "write"
-                      ? "bg-[#635BFF] text-white"
+                      ? "bg-[var(--accent-primary)] text-white"
                       : "text-[var(--text-secondary)]"
                   }`}
                 >
@@ -502,7 +502,7 @@ export default function AdminBlogPage() {
                   onClick={() => setEditorTab("preview")}
                   className={`inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-medium ${
                     editorTab === "preview"
-                      ? "bg-[#635BFF] text-white"
+                      ? "bg-[var(--accent-primary)] text-white"
                       : "text-[var(--text-secondary)]"
                   }`}
                 >
@@ -520,7 +520,7 @@ export default function AdminBlogPage() {
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="# Heading&#10;&#10;Write your technical article in Markdown..."
-                className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3.5 font-mono text-sm text-[var(--text-primary)] focus:border-[#635BFF] focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] p-3.5 font-mono text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             ) : (
               <div
@@ -582,7 +582,7 @@ export default function AdminBlogPage() {
                         onChange={() =>
                           toggleId(selectedCategoryIds, cat.id, setSelectedCategoryIds)
                         }
-                        className="accent-[#635BFF]"
+                        className="accent-[var(--accent-primary)]"
                       />
                       {cat.name}
                     </label>
@@ -608,7 +608,7 @@ export default function AdminBlogPage() {
                         type="checkbox"
                         checked={selectedTagIds.includes(tag.id)}
                         onChange={() => toggleId(selectedTagIds, tag.id, setSelectedTagIds)}
-                        className="accent-[#635BFF]"
+                        className="accent-[var(--accent-primary)]"
                       />
                       #{tag.name}
                     </label>

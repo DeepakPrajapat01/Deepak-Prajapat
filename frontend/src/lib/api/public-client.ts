@@ -1,11 +1,12 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { publicEnv } from "@/lib/env";
+import { getServerBackendApiBaseUrl } from "@/lib/server-env";
 import type {
   PageResponse,
   PublicBlogCategory,
   PublicBlogPostDetail,
   PublicBlogPostSummary,
   PublicBlogTag,
+  PublicBranding,
   PublicEducation,
   PublicExperience,
   PublicProfile,
@@ -21,7 +22,7 @@ import type {
 export const PUBLIC_CACHE_SECONDS = 60;
 
 async function fetchPublicJson<T>(path: string): Promise<T | null> {
-  const url = `${publicEnv.apiBaseUrl}${path}`;
+  const url = `${getServerBackendApiBaseUrl()}${path}`;
   try {
     const response = await fetch(url, {
       headers: {
@@ -157,6 +158,13 @@ export async function getPublicBlogCategories(): Promise<PublicBlogCategory[]> {
   cacheTag("public-blog-categories");
   cacheLife({ stale: PUBLIC_CACHE_SECONDS, revalidate: PUBLIC_CACHE_SECONDS, expire: 3600 });
   return (await fetchPublicJson<PublicBlogCategory[]>("/public/blog-categories")) ?? [];
+}
+
+export async function getPublicBranding(): Promise<PublicBranding | null> {
+  "use cache";
+  cacheTag("public-branding");
+  cacheLife({ stale: PUBLIC_CACHE_SECONDS, revalidate: PUBLIC_CACHE_SECONDS, expire: 3600 });
+  return fetchPublicJson<PublicBranding>("/public/branding");
 }
 
 export async function getPublicBlogTags(): Promise<PublicBlogTag[]> {

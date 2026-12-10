@@ -47,26 +47,26 @@ docker compose ps
 
 MinIO API runs on `http://localhost:9000` (console on `http://localhost:9001`), and `minio-init` automatically creates the `portfolio-media` bucket using credentials from `.env`.
 
-### 3. Load environment variables and run the backend
+### 3. Run the backend (automatic `.env` loading in `local` profile)
 
-> **Important:** Spring Boot does **not** automatically load the root `.env` file. You must export those variables into your shell (or configure them in your IDE run configuration) before running the backend.
+The `local` Spring profile ([application-local.yml](backend/src/main/resources/application-local.yml)) automatically imports `backend/.env` and root `.env` via `spring.config.import`, and defaults `DB_PORT` to `5433` so it connects to `portfolio-postgres` rather than any other PostgreSQL service on port `5432`.
 
-From the repository root in PowerShell, load `.env` into the current session:
-
-```powershell
-Get-Content .env | Where-Object { $_ -and $_ -notmatch '^\s*#' } | ForEach-Object {
-  $name, $value = $_ -split '=', 2
-  [Environment]::SetEnvironmentVariable($name.Trim(), $value.Trim(), 'Process')
-}
-```
-
-Then run backend tests and start the application from `backend/`:
+From `backend/` in any fresh PowerShell terminal:
 
 ```powershell
 cd backend
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
+
+> **Note:** In `prod` (`SPRING_PROFILES_ACTIVE=prod`), `.env` files are **never** imported; all `DB_*` and `S3_*` variables must be injected by your deployment platform or secret manager.
+
+#### Troubleshooting PostgreSQL Authentication
+
+If you ever see `FATAL: password authentication failed for user "portfolio_user"`:
+1. Confirm `portfolio-postgres` is running on port `5433` (`docker ps`).
+2. Confirm `DB_PORT=5433` and `DB_PASSWORD` in `.env` (and `backend/.env` if present) match `POSTGRES_PASSWORD` used when `portfolio_postgres_data` was initialized — **do not delete the Docker volume**.
+3. Ensure no stale `DB_PORT` or `DB_PASSWORD` environment variable is exported in your current shell overriding `.env`.
 
 #### Initial Owner Provisioning (No Default Credentials)
 

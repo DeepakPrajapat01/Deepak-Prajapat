@@ -26,9 +26,18 @@ export function Navbar({ brandName }: { brandName: string }) {
     const onScroll = () => {
       setScrolled(window.scrollY > 12);
     };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const isActive = (href: string) => {
@@ -53,7 +62,7 @@ export function Navbar({ brandName }: { brandName: string }) {
           <span className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] font-mono text-xs font-semibold text-[var(--accent-primary)] transition-colors group-hover:border-[var(--accent-primary)]/40">
             ~/
           </span>
-          <span className="max-w-[180px] truncate sm:max-w-none">{brandName}</span>
+          <span className="max-w-[140px] truncate sm:max-w-none">{brandName}</span>
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden md:block">
@@ -98,7 +107,7 @@ export function Navbar({ brandName }: { brandName: string }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] md:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -127,7 +136,7 @@ export function Navbar({ brandName }: { brandName: string }) {
                     <Link
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                      className={`flex min-h-[44px] items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
                         active
                           ? "bg-[var(--bg-muted)] text-[var(--text-primary)]"
                           : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"

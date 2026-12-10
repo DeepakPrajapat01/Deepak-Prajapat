@@ -254,7 +254,7 @@ export default function AdminSkillsPage() {
                   type="checkbox"
                   checked={visible}
                   onChange={(e) => setVisible(e.target.checked)}
-                  className="h-4 w-4 accent-[#635BFF]"
+                  className="h-4 w-4 accent-[var(--accent-primary)]"
                 />
                 Visible
               </label>

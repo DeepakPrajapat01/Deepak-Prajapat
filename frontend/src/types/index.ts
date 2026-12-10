@@ -6,6 +6,23 @@ export interface PageResponse<T> {
   totalPages: number;
 }
 
+export interface PublicBranding {
+  faviconMediaId: string | null;
+  faviconUrl: string | null;
+  faviconMimeType: string | null;
+  faviconVersion: number;
+}
+
+export interface AdminBrandingResponse {
+  id: string | null;
+  faviconMediaId: string | null;
+  faviconUrl: string | null;
+  faviconMimeType: string | null;
+  faviconVersion: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
 export type PortraitMode = "STOCK" | "UPLOADED" | "NONE";
 
 export interface PublicProfile {

@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { getAuthMe, loginAdmin, logoutAdmin } from "../src/lib/api/admin-client";
+import { NextRequest } from "next/server";
+import { POST as revalidatePost } from "../src/app/api/revalidate/route";
+import { GET as proxyGet, POST as proxyPost } from "../src/app/api/v1/[...path]/route";
+import { getServerBackendApiBaseUrl } from "../src/lib/server-env";
 
 const FRONTEND_ROOT = path.resolve(__dirname, "../..");
 
@@ -113,6 +117,7 @@ test("login page has empty initial state, no hardcoded credentials, and clears s
   assert.match(loginSource, /autoComplete="current-password"/);
   assert.match(loginSource, /window\.addEventListener\("pageshow"/);
   assert.doesNotMatch(loginSource, /localStorage|sessionStorage/);
+  assert.doesNotMatch(loginSource, /Protected by HTTP-only session/);
 
   // Verify credentials are cleared after loginAdmin succeeds
   const postLoginSection = loginSource.split("await loginAdmin")[1] ?? "";
@@ -141,4 +146,143 @@ test("next.config.ts disables caching on /admin routes", () => {
 
   assert.match(configSource, /source:\s*"\/admin\/:path\*"/);
   assert.match(configSource, /no-store/);
+  assert.match(configSource, /process\.env\.VERCEL/);
+});
+
+test("POST /api/revalidate rejects unauthenticated, non-admin, malformed, and arbitrary-tag requests", async () => {
+  const originalFetch = globalThis.fetch;
+
+  try {
+    // 1. No cookie -> 401
+    const noCookieRes = await revalidatePost(
+      new Request("http://localhost:3000/api/revalidate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tags: ["public-profile"] }),
+      }),
+    );
+    assert.equal(noCookieRes.status, 401);
+
+    // 2. Non-admin user -> 403
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ id: "u1", role: "USER" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })) as typeof fetch;
+
+    const nonAdminRes = await revalidatePost(
+      new Request("http://localhost:3000/api/revalidate", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: "PORTFOLIO_SESSION=valid",
+        },
+        body: JSON.stringify({ tags: ["public-profile"] }),
+      }),
+    );
+    assert.equal(nonAdminRes.status, 403);
+
+    // 3. Admin session + arbitrary disallowed tag -> 400
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ id: "a1", role: "ADMIN" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })) as typeof fetch;
+
+    const badTagRes = await revalidatePost(
+      new Request("http://localhost:3000/api/revalidate", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: "PORTFOLIO_SESSION=admin-sess",
+        },
+        body: JSON.stringify({ tags: ["arbitrary-secret-tag"] }),
+      }),
+    );
+    assert.equal(badTagRes.status, 400);
+
+    // 4. Admin session + malformed JSON -> 400
+    const badJsonRes = await revalidatePost(
+      new Request("http://localhost:3000/api/revalidate", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          cookie: "PORTFOLIO_SESSION=admin-sess",
+        },
+        body: "{not-valid-json",
+      }),
+    );
+    assert.equal(badJsonRes.status, 400);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("same-origin /api/v1 proxy forwards headers, query, body, Set-Cookie, and blocks path traversal", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalBackendEnv = process.env.BACKEND_API_BASE_URL;
+  process.env.BACKEND_API_BASE_URL = "https://backend.example.com/api/v1";
+
+  try {
+    assert.equal(getServerBackendApiBaseUrl(), "https://backend.example.com/api/v1");
+
+    // Path traversal blocked
+    const traversalRes = await proxyGet(
+      new NextRequest("http://localhost:3000/api/v1/..%2Fsecret"),
+      { params: Promise.resolve({ path: ["..", "secret"] }) },
+    );
+    assert.equal(traversalRes.status, 400);
+
+    let capturedUrl = "";
+    const capturedHeaders: Record<string, string> = {};
+    let capturedBody = "";
+
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      capturedUrl = input.toString();
+      new Headers(init?.headers).forEach((value, key) => {
+        capturedHeaders[key.toLowerCase()] = value;
+      });
+      capturedBody = init?.body ? Buffer.from(init.body as ArrayBuffer).toString("utf8") : "";
+
+      const headers = new Headers({ "content-type": "application/json" });
+      headers.append(
+        "set-cookie",
+        "PORTFOLIO_SESSION=abc; Path=/; HttpOnly; SameSite=Lax; Domain=backend.example.com",
+      );
+      headers.append("set-cookie", "XSRF-TOKEN=xyz; Path=/; SameSite=Lax");
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+    }) as typeof fetch;
+
+    const req = new NextRequest("http://localhost:3000/api/v1/admin/skills?page=1&size=10", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: "PORTFOLIO_SESSION=abc; XSRF-TOKEN=xyz",
+        "x-xsrf-token": "xyz",
+      },
+      body: JSON.stringify({ name: "Java" }),
+    });
+
+    const res = await proxyPost(req, {
+      params: Promise.resolve({ path: ["admin", "skills"] }),
+    });
+
+    assert.equal(res.status, 200);
+    assert.equal(capturedUrl, "https://backend.example.com/api/v1/admin/skills?page=1&size=10");
+    assert.equal(capturedHeaders["x-xsrf-token"], "xyz");
+    assert.equal(capturedHeaders["cookie"], "PORTFOLIO_SESSION=abc; XSRF-TOKEN=xyz");
+    assert.equal(capturedBody, JSON.stringify({ name: "Java" }));
+
+    const setCookies = res.headers.getSetCookie();
+    assert.equal(setCookies.length, 2);
+    assert.ok(!setCookies[0].includes("Domain=backend.example.com"));
+    assert.equal(res.headers.get("cache-control"), "no-store");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalBackendEnv === undefined) {
+      delete process.env.BACKEND_API_BASE_URL;
+    } else {
+      process.env.BACKEND_API_BASE_URL = originalBackendEnv;
+    }
+  }
 });

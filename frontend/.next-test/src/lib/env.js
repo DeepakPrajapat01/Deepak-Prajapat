@@ -18,8 +18,15 @@ function normalizeSiteUrl(rawUrl) {
         return fallback;
     }
 }
+function normalizeApiBaseUrl(rawUrl) {
+    const value = rawUrl?.trim();
+    if (!value) {
+        return "/api/v1";
+    }
+    return value.replace(/\/+$/, "");
+}
 exports.publicEnv = {
     appName: process.env.NEXT_PUBLIC_APP_NAME ?? "Developer Portfolio Platform",
-    apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1",
+    apiBaseUrl: normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL),
     siteUrl: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
 };

@@ -63,15 +63,10 @@ async function parseErrorResponse(response) {
                 detail = body.detail;
             else if (body.message)
                 detail = body.message;
-            if (body.fieldErrors && typeof body.fieldErrors === "object") {
-                fieldErrors = body.fieldErrors;
-            }
-            else if (body.errors && !Array.isArray(body.errors) && typeof body.errors === "object") {
-                fieldErrors = body.errors;
-            }
-            else if (Array.isArray(body.errors)) {
+            const rawFieldErrors = body.fieldErrors ?? body.errors;
+            if (Array.isArray(rawFieldErrors)) {
                 const mapped = {};
-                for (const err of body.errors) {
+                for (const err of rawFieldErrors) {
                     if (err.field && err.message) {
                         mapped[err.field] = err.message;
                     }
@@ -79,6 +74,9 @@ async function parseErrorResponse(response) {
                 if (Object.keys(mapped).length > 0) {
                     fieldErrors = mapped;
                 }
+            }
+            else if (rawFieldErrors && typeof rawFieldErrors === "object") {
+                fieldErrors = rawFieldErrors;
             }
         }
     }

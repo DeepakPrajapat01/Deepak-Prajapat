@@ -206,6 +206,50 @@ export default function AdminProfilePage() {
     savedSnapshot,
   ]);
 
+  async function persistPortraitChange(
+    nextMediaId: string | null,
+    nextMode: PortraitMode,
+    actionLabel: string,
+  ): Promise<boolean> {
+    if (
+      !savedSnapshot.fullName.trim() ||
+      !savedSnapshot.headline.trim() ||
+      !savedSnapshot.shortBio.trim() ||
+      !savedSnapshot.longBio.trim()
+    ) {
+      return false;
+    }
+
+    const updated = await updateAdminProfile({
+      fullName: savedSnapshot.fullName.trim(),
+      headline: savedSnapshot.headline.trim(),
+      shortBio: savedSnapshot.shortBio.trim(),
+      longBio: savedSnapshot.longBio.trim(),
+      locationDisplay: savedSnapshot.locationDisplay.trim() || null,
+      availabilityStatus: savedSnapshot.availabilityStatus,
+      availabilityMessage: savedSnapshot.availabilityMessage.trim() || null,
+      publicEmail: savedSnapshot.publicEmail.trim() || null,
+      portraitMediaId: nextMode === "UPLOADED" ? nextMediaId : null,
+      portraitMode: nextMode,
+    });
+
+    const persistedMediaId = updated.portraitMediaId ?? null;
+    const persistedMode = updated.portraitMode ?? nextMode;
+    setPortraitMediaId(persistedMediaId);
+    setPortraitMode(persistedMode);
+    setSavedSnapshot((prev) => ({
+      ...prev,
+      portraitMediaId: persistedMediaId,
+      portraitMode: persistedMode,
+    }));
+    toast({
+      title: actionLabel,
+      description: "Your profile portrait update is now live on the public site.",
+      variant: "success",
+    });
+    return true;
+  }
+
   async function handlePortraitUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -240,11 +284,18 @@ export default function AdminProfilePage() {
       });
       setPortraitMediaId(uploaded.id);
       setPortraitMode("UPLOADED");
-      toast({
-        title: "Portrait uploaded",
-        description: "Preview updated. Click Save Profile to publish it to the homepage.",
-        variant: "success",
-      });
+      const persisted = await persistPortraitChange(
+        uploaded.id,
+        "UPLOADED",
+        "Portrait uploaded & published",
+      );
+      if (!persisted) {
+        toast({
+          title: "Portrait uploaded",
+          description: "Preview updated. Click Save Profile to publish it to the homepage.",
+          variant: "success",
+        });
+      }
     } catch (err) {
       toast({
         title: "Portrait upload failed",
@@ -257,34 +308,79 @@ export default function AdminProfilePage() {
     }
   }
 
-  function handleSelectPortraitFromLibrary(media: AdminMediaResponse) {
+  async function handleSelectPortraitFromLibrary(media: AdminMediaResponse) {
     setPortraitMediaId(media.id);
     setPortraitMode("UPLOADED");
-    toast({
-      title: "Portrait selected",
-      description: "Preview updated. Click Save Profile to apply changes.",
-      variant: "info",
-    });
+    try {
+      const persisted = await persistPortraitChange(
+        media.id,
+        "UPLOADED",
+        "Portrait updated & published",
+      );
+      if (!persisted) {
+        toast({
+          title: "Portrait selected",
+          description: "Preview updated. Click Save Profile to apply changes.",
+          variant: "info",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Failed to publish portrait",
+        description: err instanceof ApiError ? err.detail : "Could not update profile.",
+        variant: "error",
+      });
+    }
   }
 
-  function handleRemovePortrait() {
+  async function handleRemovePortrait() {
     setPortraitMediaId(null);
     setPortraitMode("NONE");
-    toast({
-      title: "Portrait removed",
-      description: "Your initials placeholder will be shown after saving.",
-      variant: "info",
-    });
+    try {
+      const persisted = await persistPortraitChange(
+        null,
+        "NONE",
+        "Portrait removed",
+      );
+      if (!persisted) {
+        toast({
+          title: "Portrait removed",
+          description: "Your initials placeholder will be shown after saving.",
+          variant: "info",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Failed to remove portrait",
+        description: err instanceof ApiError ? err.detail : "Could not update profile.",
+        variant: "error",
+      });
+    }
   }
 
-  function handleUseStockPortrait() {
+  async function handleUseStockPortrait() {
     setPortraitMediaId(null);
     setPortraitMode("STOCK");
-    toast({
-      title: "Temporary stock portrait selected",
-      description: "Click Save Profile to apply changes.",
-      variant: "info",
-    });
+    try {
+      const persisted = await persistPortraitChange(
+        null,
+        "STOCK",
+        "Stock portrait restored",
+      );
+      if (!persisted) {
+        toast({
+          title: "Temporary stock portrait selected",
+          description: "Click Save Profile to apply changes.",
+          variant: "info",
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Failed to restore stock portrait",
+        description: err instanceof ApiError ? err.detail : "Could not update profile.",
+        variant: "error",
+      });
+    }
   }
 
   async function handleSaveProfile(e: React.FormEvent) {
@@ -1031,7 +1127,7 @@ export default function AdminProfilePage() {
             value={socialUrl}
             onChange={(e) => setSocialUrl(e.target.value)}
           />
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input
               id="social-order"
               label="Display Order"

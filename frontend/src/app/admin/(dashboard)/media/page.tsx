@@ -1,7 +1,7 @@
 "use client";
 
-import { Copy, FileText, Image as ImageIcon, Pencil, Trash2, Upload } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Copy, FileText, Image as ImageIcon, Pencil, Search, Trash2, Upload } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
@@ -26,6 +26,8 @@ export default function AdminMediaPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<"ALL" | "IMAGE" | "DOCUMENT">("ALL");
+  const [search, setSearch] = useState("");
 
   const [editing, setEditing] = useState<AdminMediaResponse | null>(null);
   const [metaTitle, setMetaTitle] = useState("");
@@ -50,6 +52,20 @@ export default function AdminMediaPage() {
   useEffect(() => {
     void Promise.resolve().then(() => load());
   }, [load]);
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((item) => {
+      const isImg = item.mimeType.startsWith("image/");
+      if (typeFilter === "IMAGE" && !isImg) return false;
+      if (typeFilter === "DOCUMENT" && isImg) return false;
+      if (!q) return true;
+      return (
+        (item.title ?? "").toLowerCase().includes(q) ||
+        item.originalFilename.toLowerCase().includes(q)
+      );
+    });
+  }, [items, typeFilter, search]);
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -166,7 +182,7 @@ export default function AdminMediaPage() {
           </p>
         </div>
 
-        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-[#635BFF] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#5249F5]">
+        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)]">
           <Upload className="h-4 w-4" aria-hidden="true" />
           <span>{uploading ? "Uploading..." : "Upload File"}</span>
           <input
@@ -179,8 +195,49 @@ export default function AdminMediaPage() {
         </label>
       </div>
 
+      {items.length > 0 ? (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                { value: "ALL", label: "All Files" },
+                { value: "IMAGE", label: "Images" },
+                { value: "DOCUMENT", label: "Documents" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setTypeFilter(opt.value)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  typeFilter === opt.value
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search files..."
+              aria-label="Search media library"
+              className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+            />
+          </div>
+        </div>
+      ) : null}
+
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <Skeleton className="h-56" />
           <Skeleton className="h-56" />
           <Skeleton className="h-56" />
@@ -194,9 +251,15 @@ export default function AdminMediaPage() {
           title="Media library is empty"
           description="Upload images or PDF documents to reuse across projects and blog posts."
         />
+      ) : filteredItems.length === 0 ? (
+        <EmptyState
+          icon={<ImageIcon className="h-6 w-6" aria-hidden="true" />}
+          title="No matching files"
+          description="Try clearing your search or selecting a different file type."
+        />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((item) => {
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {filteredItems.map((item) => {
             const isImage = item.mimeType.startsWith("image/");
             return (
               <Card key={item.id} className="overflow-hidden">

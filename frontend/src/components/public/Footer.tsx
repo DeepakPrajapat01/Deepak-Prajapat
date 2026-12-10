@@ -44,12 +44,12 @@ export function Footer({
           </div>
 
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-10">
-            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-2">
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-1">
               {FOOTER_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  className="inline-flex min-h-11 items-center text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-0"
                 >
                   {item.label}
                 </Link>
@@ -66,9 +66,9 @@ export function Footer({
                     rel="noopener noreferrer"
                     aria-label={link.label || link.platform}
                     title={link.label || link.platform}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)]"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)] sm:h-8 sm:w-8"
                   >
-                    <SocialIcon platform={link.platform} className="h-3.5 w-3.5" />
+                    <SocialIcon platform={link.platform} className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                   </a>
                 ))}
               </div>
@@ -82,7 +82,7 @@ export function Footer({
           </p>
           <Link
             href="/admin/login"
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[var(--text-secondary)]/80 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 py-1 text-[var(--text-secondary)]/80 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] sm:min-h-0"
           >
             <Lock className="h-3 w-3" aria-hidden="true" />
             Admin

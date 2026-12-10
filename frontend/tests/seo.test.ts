@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   buildBlogPostMetadata,
   buildCanonicalUrl,
+  buildFaviconMetadata,
+  buildFaviconUrl,
   buildPageMetadata,
   buildProjectMetadata,
 } from "../src/lib/seo/metadata";
@@ -243,4 +245,42 @@ test("fetchAllPages collects multiple pages and handles empty results and backen
     };
   }, 1);
   assert.deepEqual(partialOnFailure, ["first"]);
+});
+
+test("buildFaviconMetadata uses versioned custom favicon and falls back to default", () => {
+  const fallback = buildFaviconMetadata(null, "http://localhost:8080/api/v1");
+  assert.deepEqual(fallback, {
+    icon: [{ url: "/default-favicon.svg", type: "image/svg+xml" }],
+    shortcut: ["/default-favicon.svg"],
+  });
+
+  const customUrl = buildFaviconUrl(
+    {
+      faviconMediaId: "abc-123",
+      faviconUrl: "/api/v1/public/media/abc-123",
+      faviconMimeType: "image/png",
+      faviconVersion: 4,
+    },
+    "http://localhost:8080/api/v1",
+  );
+  assert.equal(customUrl, "http://localhost:8080/api/v1/public/media/abc-123?v=4");
+
+  const customMeta = buildFaviconMetadata(
+    {
+      faviconMediaId: "abc-123",
+      faviconUrl: "/api/v1/public/media/abc-123",
+      faviconMimeType: "image/png",
+      faviconVersion: 4,
+    },
+    "http://localhost:8080/api/v1",
+  );
+  assert.deepEqual(customMeta, {
+    icon: [
+      {
+        url: "http://localhost:8080/api/v1/public/media/abc-123?v=4",
+        type: "image/png",
+      },
+    ],
+    shortcut: ["http://localhost:8080/api/v1/public/media/abc-123?v=4"],
+  });
 });

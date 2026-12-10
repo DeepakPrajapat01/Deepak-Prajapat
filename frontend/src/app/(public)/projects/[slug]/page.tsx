@@ -8,12 +8,13 @@ import { OptimizedImage } from "@/components/OptimizedImage";
 import { Skeleton } from "@/components/ui/Feedback";
 import {
   buildPublicMediaUrl,
+  getPublicBranding,
   getPublicProfile,
   getPublicProjectBySlug,
 } from "@/lib/api/public-client";
 import { publicEnv } from "@/lib/env";
 import { formatDate } from "@/lib/format";
-import { buildPageMetadata, buildProjectMetadata } from "@/lib/seo/metadata";
+import { buildFaviconMetadata, buildPageMetadata, buildProjectMetadata } from "@/lib/seo/metadata";
 import { buildProjectJsonLd } from "@/lib/seo/structured-data";
 
 export async function generateMetadata({
@@ -22,11 +23,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const [project, profile] = await Promise.all([
+  const [project, profile, branding] = await Promise.all([
     getPublicProjectBySlug(slug),
     getPublicProfile(),
+    getPublicBranding(),
   ]);
   const siteName = profile?.fullName ?? publicEnv.appName;
+  const icons = buildFaviconMetadata(branding, publicEnv.apiBaseUrl);
   if (!project) {
     return buildPageMetadata({
       siteUrl: publicEnv.siteUrl,
@@ -34,9 +37,10 @@ export async function generateMetadata({
       path: `/projects/${slug}`,
       title: "Project Not Found",
       description: "The requested project could not be found.",
+      icons,
     });
   }
-  return buildProjectMetadata(project, publicEnv.siteUrl, siteName);
+  return buildProjectMetadata(project, publicEnv.siteUrl, siteName, undefined, icons);
 }
 
 async function ProjectDetailContent({
@@ -210,6 +214,23 @@ async function ProjectDetailContent({
             </div>
           </section>
         ) : null}
+
+        <footer className="flex flex-col justify-between gap-4 border-t border-[var(--border-color)] pt-8 sm:flex-row sm:items-center">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            All case studies
+          </Link>
+          <Link
+            href="/contact"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
+          >
+            Interested in this architecture? Get in touch
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </footer>
       </article>
     </>
   );

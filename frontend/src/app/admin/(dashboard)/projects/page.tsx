@@ -257,9 +257,9 @@ export default function AdminProjectsPage() {
             key={status}
             type="button"
             onClick={() => setStatusFilter(status)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               statusFilter === status
-                ? "bg-[#635BFF] text-white"
+                ? "bg-[var(--accent-primary)] text-white"
                 : "border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -559,7 +559,7 @@ export default function AdminProjectsPage() {
                   type="checkbox"
                   checked={featured}
                   onChange={(e) => setFeatured(e.target.checked)}
-                  className="h-4 w-4 accent-[#635BFF]"
+                  className="h-4 w-4 accent-[var(--accent-primary)]"
                 />
                 Feature on Home page
               </label>

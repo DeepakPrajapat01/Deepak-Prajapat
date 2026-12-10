@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -109,11 +109,11 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[var(--bg-primary)] px-4 py-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[var(--bg-primary)] px-4 pt-20 pb-12 sm:pt-12">
       <div className="absolute top-4 right-4 left-4 flex items-center justify-between sm:top-6 sm:right-8 sm:left-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Portfolio
@@ -121,7 +121,7 @@ export default function AdminLoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-8 shadow-sm">
+      <div className="w-full max-w-md rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-sm sm:p-8">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] font-mono text-sm font-semibold text-[var(--accent-primary)]">
             ~/
@@ -210,11 +210,6 @@ export default function AdminLoginPage() {
               <Lock className="h-4 w-4" aria-hidden="true" />
               {submitting ? "Signing in..." : "Sign In"}
             </Button>
-
-            <div className="flex items-center justify-center gap-2 pt-2 text-xs text-[var(--text-secondary)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-secondary)]" aria-hidden="true" />
-              <span>Protected by HTTP-only session &amp; CSRF verification</span>
-            </div>
           </form>
         )}
       </div>

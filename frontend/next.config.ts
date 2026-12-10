@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 function buildImageRemotePatterns(): NonNullable<NextConfig["images"]>["remotePatterns"] {
-  const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1";
+  const apiUrl =
+    process.env.BACKEND_API_BASE_URL ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    "http://localhost:8080/api/v1";
   const candidates: Array<{ url: string | undefined; pathname: string }> = [
     { url: apiUrl, pathname: "/api/v1/public/media/**" },
     { url: process.env.S3_PUBLIC_BASE_URL, pathname: "/**" },
@@ -36,12 +39,42 @@ function buildImageRemotePatterns(): NonNullable<NextConfig["images"]>["remotePa
   return patterns;
 }
 
+function hasLocalImageHost(): boolean {
+  const urls = [
+    process.env.BACKEND_API_BASE_URL,
+    process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080/api/v1",
+    process.env.S3_PUBLIC_BASE_URL,
+  ];
+  for (const raw of urls) {
+    if (!raw) continue;
+    try {
+      const host = new URL(raw).hostname.toLowerCase();
+      if (
+        host === "localhost" ||
+        host === "127.0.0.1" ||
+        host === "::1" ||
+        host.endsWith(".local") ||
+        /^10\./.test(host) ||
+        /^192\.168\./.test(host) ||
+        /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+      ) {
+        return true;
+      }
+    } catch {
+      // Ignore malformed optional URLs
+    }
+  }
+  return false;
+}
+
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Vercel handles Next.js output natively; keep standalone for Docker/self-hosted builds.
+  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   cacheComponents: true,
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    dangerouslyAllowLocalIP: hasLocalImageHost(),
     remotePatterns: buildImageRemotePatterns(),
   },
   async headers() {

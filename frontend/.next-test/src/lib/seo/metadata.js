@@ -4,6 +4,8 @@ exports.buildCanonicalUrl = buildCanonicalUrl;
 exports.buildPageMetadata = buildPageMetadata;
 exports.buildProjectMetadata = buildProjectMetadata;
 exports.buildBlogPostMetadata = buildBlogPostMetadata;
+exports.buildFaviconUrl = buildFaviconUrl;
+exports.buildFaviconMetadata = buildFaviconMetadata;
 function buildCanonicalUrl(siteUrl, path) {
     const normalizedBase = siteUrl.replace(/\/+$/, "");
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
@@ -15,6 +17,7 @@ function buildPageMetadata(input) {
     return {
         title: input.title,
         description: input.description,
+        ...(input.icons ? { icons: input.icons } : {}),
         alternates: {
             canonical,
         },
@@ -35,7 +38,7 @@ function buildPageMetadata(input) {
         },
     };
 }
-function buildProjectMetadata(project, siteUrl, siteName, thumbnailUrl) {
+function buildProjectMetadata(project, siteUrl, siteName, thumbnailUrl, icons) {
     const title = project.seoTitle?.trim() || project.title;
     const description = project.seoDescription?.trim() || project.summary;
     const firstGalleryUrl = project.media[0]?.deliveryUrl ?? null;
@@ -48,9 +51,10 @@ function buildProjectMetadata(project, siteUrl, siteName, thumbnailUrl) {
         type: "article",
         publishedTime: project.publishedAt,
         imageUrl: thumbnailUrl ?? firstGalleryUrl,
+        icons,
     });
 }
-function buildBlogPostMetadata(post, siteUrl, siteName, coverUrl) {
+function buildBlogPostMetadata(post, siteUrl, siteName, coverUrl, icons) {
     const title = post.seoTitle?.trim() || post.title;
     const description = post.seoDescription?.trim() || post.excerpt;
     return buildPageMetadata({
@@ -63,5 +67,40 @@ function buildBlogPostMetadata(post, siteUrl, siteName, coverUrl) {
         publishedTime: post.publishedAt,
         imageUrl: coverUrl,
         canonicalOverride: post.canonicalUrl,
+        icons,
     });
+}
+function buildFaviconUrl(branding, apiBaseUrl) {
+    if (!branding?.faviconMediaId && !branding?.faviconUrl) {
+        return null;
+    }
+    const base = branding.faviconUrl && /^https?:\/\//i.test(branding.faviconUrl)
+        ? branding.faviconUrl
+        : branding.faviconMediaId
+            ? `${apiBaseUrl.replace(/\/+$/, "")}/public/media/${encodeURIComponent(branding.faviconMediaId)}`
+            : null;
+    if (!base) {
+        return null;
+    }
+    const separator = base.includes("?") ? "&" : "?";
+    const version = branding.faviconVersion > 0 ? branding.faviconVersion : 1;
+    return `${base}${separator}v=${version}`;
+}
+function buildFaviconMetadata(branding, apiBaseUrl) {
+    const customUrl = buildFaviconUrl(branding, apiBaseUrl);
+    if (customUrl) {
+        return {
+            icon: [
+                {
+                    url: customUrl,
+                    ...(branding?.faviconMimeType ? { type: branding.faviconMimeType } : {}),
+                },
+            ],
+            shortcut: [customUrl],
+        };
+    }
+    return {
+        icon: [{ url: "/default-favicon.svg", type: "image/svg+xml" }],
+        shortcut: ["/default-favicon.svg"],
+    };
 }

@@ -139,9 +139,9 @@ export default function AdminInquiriesPage() {
                 key={s}
                 type="button"
                 onClick={() => setStatusFilter(s)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                   statusFilter === s
-                    ? "bg-[#635BFF] text-white"
+                    ? "bg-[var(--accent-primary)] text-white"
                     : "border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -162,7 +162,7 @@ export default function AdminInquiriesPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search sender or subject..."
             aria-label="Search inquiries"
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] focus:border-[#635BFF] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] py-2 pr-3 pl-9 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
       </div>
@@ -183,7 +183,7 @@ export default function AdminInquiriesPage() {
       ) : (
         <div className="space-y-3">
           {inquiries.map((inq) => (
-            <Card key={inq.id} className="transition-colors hover:border-[#635BFF]/40">
+            <Card key={inq.id} className="transition-colors hover:border-[var(--accent-primary)]/40">
               <CardContent className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <button
                   type="button"
@@ -209,7 +209,7 @@ export default function AdminInquiriesPage() {
                   </p>
                 </button>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   {inq.status === "NEW" ? (
                     <Button
                       variant="outline"

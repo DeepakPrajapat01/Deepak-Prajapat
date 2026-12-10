@@ -84,13 +84,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+      }
+    };
+
     window.addEventListener("pageshow", handlePageShow);
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       active = false;
       window.removeEventListener("pageshow", handlePageShow);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [router]);
 
@@ -154,7 +162,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors sm:min-h-0 ${
                 active
                   ? "bg-[var(--accent-primary)] text-white"
                   : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
@@ -211,7 +219,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close sidebar"
-                className="absolute top-4 right-3 rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
+                className="absolute top-2.5 right-2.5 inline-flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-muted)]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -222,18 +230,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* Main Content Area */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 px-4 backdrop-blur-md sm:gap-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation sidebar"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] lg:hidden"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] lg:hidden"
               >
                 <Menu className="h-4 w-4" aria-hidden="true" />
               </button>
-              <span className="text-xs font-medium text-[var(--text-secondary)]">
-                Signed in as <strong className="text-[var(--text-primary)]">{user.email}</strong>
+              <span className="min-w-0 truncate text-xs font-medium text-[var(--text-secondary)]">
+                <span className="hidden sm:inline">Signed in as </span>
+                <strong className="text-[var(--text-primary)]">{user.email}</strong>
               </span>
             </div>
 

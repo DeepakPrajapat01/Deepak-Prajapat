@@ -250,7 +250,7 @@ export default function AdminExperiencePage() {
           onClick={() => setTab("experience")}
           className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
             tab === "experience"
-              ? "border-[#635BFF] text-[#635BFF] dark:text-[#9D97FF]"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)]"
               : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
@@ -262,7 +262,7 @@ export default function AdminExperiencePage() {
           onClick={() => setTab("education")}
           className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
             tab === "education"
-              ? "border-[#635BFF] text-[#635BFF] dark:text-[#9D97FF]"
+              ? "border-[var(--accent-primary)] text-[var(--accent-primary)]"
               : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           }`}
         >
@@ -306,7 +306,7 @@ export default function AdminExperiencePage() {
                       </Badge>
                       {!item.visible ? <Badge variant="warning">Hidden</Badge> : null}
                     </div>
-                    <p className="text-sm font-medium text-[#635BFF] dark:text-[#9D97FF]">
+                    <p className="text-sm font-medium text-[var(--accent-primary)]">
                       {item.organization}
                       {item.location ? ` · ${item.location}` : ""}
                     </p>
@@ -360,7 +360,7 @@ export default function AdminExperiencePage() {
                     </Badge>
                     {!item.visible ? <Badge variant="warning">Hidden</Badge> : null}
                   </div>
-                  <p className="text-sm font-medium text-[#635BFF] dark:text-[#9D97FF]">
+                  <p className="text-sm font-medium text-[var(--accent-primary)]">
                     {item.institution}
                   </p>
                   {item.description ? (
@@ -461,7 +461,7 @@ export default function AdminExperiencePage() {
                   type="checkbox"
                   checked={expVisible}
                   onChange={(e) => setExpVisible(e.target.checked)}
-                  className="h-4 w-4 accent-[#635BFF]"
+                  className="h-4 w-4 accent-[var(--accent-primary)]"
                 />
                 Visible publicly
               </label>
@@ -549,7 +549,7 @@ export default function AdminExperiencePage() {
                   type="checkbox"
                   checked={eduVisible}
                   onChange={(e) => setEduVisible(e.target.checked)}
-                  className="h-4 w-4 accent-[#635BFF]"
+                  className="h-4 w-4 accent-[var(--accent-primary)]"
                 />
                 Visible publicly
               </label>

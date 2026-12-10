@@ -4,13 +4,16 @@ import { Suspense } from "react";
 import { ContactForm } from "@/components/public/ContactForm";
 import { SocialIcon } from "@/components/public/SocialIcon";
 import { Skeleton } from "@/components/ui/Feedback";
-import { getPublicProfile, getPublicSocialLinks } from "@/lib/api/public-client";
+import { getPublicBranding, getPublicProfile, getPublicSocialLinks } from "@/lib/api/public-client";
 import { publicEnv } from "@/lib/env";
 import { formatAvailabilityLabel } from "@/lib/format";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaviconMetadata, buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getPublicProfile();
+  const [profile, branding] = await Promise.all([
+    getPublicProfile(),
+    getPublicBranding(),
+  ]);
   return buildPageMetadata({
     siteUrl: publicEnv.siteUrl,
     siteName: profile?.fullName ?? publicEnv.appName,
@@ -18,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Contact",
     description:
       "Send a project inquiry, collaboration proposal, or engineering opportunity.",
+    icons: buildFaviconMetadata(branding, publicEnv.apiBaseUrl),
   });
 }
 
@@ -82,7 +86,7 @@ async function ContactContent() {
                     </p>
                     <a
                       href={`mailto:${profile.publicEmail}`}
-                      className="font-mono text-sm font-medium text-[var(--accent-primary)] hover:underline"
+                      className="font-mono text-sm font-medium break-all text-[var(--accent-primary)] hover:underline"
                     >
                       {profile.publicEmail}
                     </a>
@@ -119,7 +123,7 @@ async function ContactContent() {
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)] sm:min-h-0"
                     >
                       <SocialIcon platform={link.platform} className="h-3.5 w-3.5" />
                       {link.label || link.platform}

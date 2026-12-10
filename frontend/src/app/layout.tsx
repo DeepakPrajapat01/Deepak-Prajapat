@@ -25,6 +25,10 @@ export const metadata: Metadata = {
   },
   description:
     "Full-stack software engineering portfolio, technical writing, case studies, and professional contact.",
+  icons: {
+    icon: [{ url: "/default-favicon.svg", type: "image/svg+xml" }],
+    shortcut: ["/default-favicon.svg"],
+  },
   openGraph: {
     siteName: publicEnv.appName,
     type: "website",

@@ -6,13 +6,17 @@ import {
   getPublicBlogCategories,
   getPublicBlogPosts,
   getPublicBlogTags,
+  getPublicBranding,
   getPublicProfile,
 } from "@/lib/api/public-client";
 import { publicEnv } from "@/lib/env";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaviconMetadata, buildPageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getPublicProfile();
+  const [profile, branding] = await Promise.all([
+    getPublicProfile(),
+    getPublicBranding(),
+  ]);
   return buildPageMetadata({
     siteUrl: publicEnv.siteUrl,
     siteName: profile?.fullName ?? publicEnv.appName,
@@ -20,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Blog",
     description:
       "Technical writing on backend architecture, distributed systems, and modern web engineering.",
+    icons: buildFaviconMetadata(branding, publicEnv.apiBaseUrl),
   });
 }
 

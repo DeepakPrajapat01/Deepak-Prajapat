@@ -43,7 +43,7 @@ export function Dialog({
     <AnimatePresence>
       {open ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="dialog-title"
@@ -62,10 +62,10 @@ export function Dialog({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={prefersReduced ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className={`relative z-10 flex max-h-[90vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xl`}
+            className={`relative z-10 flex max-h-[92dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xl`}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border-color)] px-6 py-4">
-              <div>
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-color)] px-4 py-3.5 sm:gap-4 sm:px-6 sm:py-4">
+              <div className="min-w-0">
                 <h2 id="dialog-title" className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                   {title}
                 </h2>
@@ -77,12 +77,12 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] sm:h-8 sm:w-8"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <div className="overflow-y-auto p-6">{children}</div>
+            <div className="overflow-y-auto p-4 sm:p-6">{children}</div>
           </motion.div>
         </div>
       ) : null}

@@ -203,3 +203,32 @@ const structured_data_1 = require("../src/lib/seo/structured-data");
     }, 1);
     strict_1.default.deepEqual(partialOnFailure, ["first"]);
 });
+(0, node_test_1.default)("buildFaviconMetadata uses versioned custom favicon and falls back to default", () => {
+    const fallback = (0, metadata_1.buildFaviconMetadata)(null, "http://localhost:8080/api/v1");
+    strict_1.default.deepEqual(fallback, {
+        icon: [{ url: "/default-favicon.svg", type: "image/svg+xml" }],
+        shortcut: ["/default-favicon.svg"],
+    });
+    const customUrl = (0, metadata_1.buildFaviconUrl)({
+        faviconMediaId: "abc-123",
+        faviconUrl: "/api/v1/public/media/abc-123",
+        faviconMimeType: "image/png",
+        faviconVersion: 4,
+    }, "http://localhost:8080/api/v1");
+    strict_1.default.equal(customUrl, "http://localhost:8080/api/v1/public/media/abc-123?v=4");
+    const customMeta = (0, metadata_1.buildFaviconMetadata)({
+        faviconMediaId: "abc-123",
+        faviconUrl: "/api/v1/public/media/abc-123",
+        faviconMimeType: "image/png",
+        faviconVersion: 4,
+    }, "http://localhost:8080/api/v1");
+    strict_1.default.deepEqual(customMeta, {
+        icon: [
+            {
+                url: "http://localhost:8080/api/v1/public/media/abc-123?v=4",
+                type: "image/png",
+            },
+        ],
+        shortcut: ["http://localhost:8080/api/v1/public/media/abc-123?v=4"],
+    });
+});

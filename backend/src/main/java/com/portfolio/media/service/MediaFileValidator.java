@@ -24,6 +24,7 @@ public class MediaFileValidator {
 			"jpeg", "image/jpeg",
 			"png", "image/png",
 			"webp", "image/webp",
+			"ico", "image/x-icon",
 			"pdf", "application/pdf");
 
 	private final MediaProperties mediaProperties;
@@ -133,6 +134,8 @@ public class MediaFileValidator {
 		}
 		if ("image/jpg".equals(normalized)) {
 			normalized = "image/jpeg";
+		} else if ("image/vnd.microsoft.icon".equals(normalized)) {
+			normalized = "image/x-icon";
 		}
 		if (!expectedMime.equals(normalized)) {
 			throw new BadRequestException("Declared Content-Type does not match file type");
@@ -157,6 +160,10 @@ public class MediaFileValidator {
 			case "image/webp" -> bytes.length >= 12
 					&& bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
 					&& bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P';
+			case "image/x-icon" -> bytes.length >= 22
+					&& bytes[0] == 0x00 && bytes[1] == 0x00
+					&& bytes[2] == 0x01 && bytes[3] == 0x00
+					&& (((bytes[4] & 0xFF) | ((bytes[5] & 0xFF) << 8)) >= 1);
 			case "application/pdf" -> bytes.length >= 5
 					&& bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F'
 					&& bytes[4] == '-';
@@ -170,6 +177,9 @@ public class MediaFileValidator {
 	private Dimensions extractImageDimensions(byte[] bytes, String mimeType) {
 		if ("image/webp".equals(mimeType)) {
 			return extractWebpDimensions(bytes);
+		}
+		if ("image/x-icon".equals(mimeType)) {
+			return extractIcoDimensions(bytes);
 		}
 		try {
 			BufferedImage image = ImageIO.read(new ByteArrayInputStream(bytes));
@@ -209,6 +219,17 @@ public class MediaFileValidator {
 			return new Dimensions(width, height);
 		}
 		throw new BadRequestException("Uploaded WebP image is malformed");
+	}
+
+	private Dimensions extractIcoDimensions(byte[] bytes) {
+		if (bytes.length < 22) {
+			throw new BadRequestException("Uploaded ICO image is malformed");
+		}
+		int rawWidth = bytes[6] & 0xFF;
+		int rawHeight = bytes[7] & 0xFF;
+		int width = rawWidth == 0 ? 256 : rawWidth;
+		int height = rawHeight == 0 ? 256 : rawHeight;
+		return new Dimensions(width, height);
 	}
 
 	private record Dimensions(int width, int height) {

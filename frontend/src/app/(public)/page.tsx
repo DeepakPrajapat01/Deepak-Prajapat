@@ -14,6 +14,7 @@ import { FadeIn, HeroReveal } from "@/components/ui/Motion";
 import {
   buildPublicResumeUrl,
   getPublicBlogPosts,
+  getPublicBranding,
   getPublicExperience,
   getPublicProfile,
   getPublicProjects,
@@ -22,11 +23,14 @@ import {
 } from "@/lib/api/public-client";
 import { publicEnv } from "@/lib/env";
 import { formatAvailabilityLabel } from "@/lib/format";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildFaviconMetadata, buildPageMetadata } from "@/lib/seo/metadata";
 import { buildPersonJsonLd, buildWebSiteJsonLd } from "@/lib/seo/structured-data";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getPublicProfile();
+  const [profile, branding] = await Promise.all([
+    getPublicProfile(),
+    getPublicBranding(),
+  ]);
   const title = profile?.fullName
     ? `${profile.fullName} — ${profile.headline}`
     : publicEnv.appName;
@@ -40,6 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
     path: "/",
     title,
     description,
+    icons: buildFaviconMetadata(branding, publicEnv.apiBaseUrl),
   });
 }
 
@@ -113,7 +118,7 @@ async function HomeContent() {
             ) : null}
 
             <HeroReveal delay={0.05}>
-              <h1 className="text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
+              <h1 className="text-[clamp(2rem,5vw,3.35rem)] font-bold tracking-tight text-[var(--text-primary)] leading-[1.1]">
                 {ownerName}
               </h1>
               <p className="mt-2.5 text-lg font-medium text-[var(--accent-primary)] sm:text-xl">
@@ -140,7 +145,7 @@ async function HomeContent() {
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/projects"
-                  className="group inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-all hover:bg-[var(--accent-primary-hover)] active:scale-[0.98]"
+                  className="group inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-all hover:bg-[var(--accent-primary-hover)] active:scale-[0.98]"
                 >
                   View Projects
                   <ArrowRight
@@ -150,7 +155,7 @@ async function HomeContent() {
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40 hover:bg-[var(--bg-muted)]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40 hover:bg-[var(--bg-muted)]"
                 >
                   <Mail className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
                   Contact Me
@@ -160,7 +165,7 @@ async function HomeContent() {
                     href={buildPublicResumeUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     Resume
@@ -171,14 +176,14 @@ async function HomeContent() {
 
             {socialLinks.length > 0 ? (
               <HeroReveal delay={0.2}>
-                <div className="flex flex-wrap items-center gap-4 pt-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
                   {socialLinks.map((link) => (
                     <a
                       key={`${link.platform}-${link.url}`}
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                      className="inline-flex min-h-11 items-center gap-1.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:min-h-0"
                     >
                       <SocialIcon platform={link.platform} className="h-3.5 w-3.5" />
                       <span>{link.label || link.platform}</span>
@@ -413,7 +418,7 @@ async function HomeContent() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-all hover:bg-[var(--accent-primary-hover)] active:scale-[0.98]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-all hover:bg-[var(--accent-primary-hover)] active:scale-[0.98]"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   Send an Inquiry
@@ -421,7 +426,7 @@ async function HomeContent() {
                 {profile?.publicEmail ? (
                   <a
                     href={`mailto:${profile.publicEmail}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40"
+                    className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-2 font-mono text-xs font-medium break-all text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40 sm:break-normal"
                   >
                     {profile.publicEmail}
                   </a>

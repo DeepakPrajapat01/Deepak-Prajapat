@@ -15,7 +15,7 @@ This document defines the environment variable architecture for the **Developer 
 | `frontend/.env.example` | Frontend-only Next.js template | **Yes** (Commit) |
 | `frontend/.env.local` | Frontend-only local development variables | **No** (Gitignored) |
 
-> **Important:** Spring Boot does **not** automatically load `.env` files. You must export variables into your shell, IDE run configuration, Docker container, or deployment platform secret manager before starting the backend.
+> **Note:** In the `local` Spring profile (`application-local.yml`), Spring Boot automatically imports `backend/.env` and root `.env` via `spring.config.import` (with real OS environment variables taking precedence). In `prod` (`SPRING_PROFILES_ACTIVE=prod`), `.env` files are **never** loaded—all variables must come from your deployment environment or secret manager.
 
 ---
 
@@ -30,10 +30,10 @@ This document defines the environment variable architecture for the **Developer 
 | `POSTGRES_PASSWORD` | Required (Compose) | Docker Compose | `change_me_local_only` | Password for local PostgreSQL container |
 | `POSTGRES_PORT` | Optional (Compose) | Docker Compose | `5432` (`.env.example`: `5433`) | Host port mapped to container `5432` |
 | `DB_HOST` | Required (`prod`) | Backend | `localhost` | PostgreSQL hostname |
-| `DB_PORT` | Optional | Backend | `5432` | PostgreSQL port |
+| `DB_PORT` | Optional | Backend | `5433` (`local`), `5432` (`prod`) | PostgreSQL port |
 | `DB_NAME` | Required (`prod`) | Backend | `portfolio_db` | PostgreSQL database name |
 | `DB_USERNAME` | Required | Backend (JPA + Flyway) | `portfolio_user` (`local` only) | Database username used by Hibernate & Flyway |
-| `DB_PASSWORD` | Required | Backend (JPA + Flyway) | `change_me_local_only` (`local` only) | Database password used by Hibernate & Flyway |
+| `DB_PASSWORD` | Required | Backend (JPA + Flyway) | None (must be set in `.env` or env var) | Database password used by Hibernate & Flyway |
 | `DB_SSL_MODE` | Optional (`prod`) | Backend (`prod` profile) | `require` (`prod`) | PostgreSQL JDBC `sslmode` (`require`, `verify-full`, etc.) |
 | `DB_POOL_MAX_SIZE` | Optional (`prod`) | Backend (`prod` profile) | `10` | HikariCP `maximum-pool-size` |
 | `DB_POOL_MIN_IDLE` | Optional (`prod`) | Backend (`prod` profile) | `2` | HikariCP `minimum-idle` |

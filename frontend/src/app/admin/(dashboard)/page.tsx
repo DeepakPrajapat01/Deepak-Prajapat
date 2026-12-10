@@ -146,7 +146,7 @@ export default function AdminOverviewPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
@@ -156,7 +156,7 @@ export default function AdminOverviewPage() {
       ) : error ? (
         <ErrorState description={error} onRetry={load} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {metricCards.map((item) => {
             const Icon = item.icon;
             return (
@@ -182,7 +182,7 @@ export default function AdminOverviewPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
+        <Card className="min-w-0 lg:col-span-7">
           <CardHeader className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-[var(--text-primary)]">
@@ -241,7 +241,7 @@ export default function AdminOverviewPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
+        <Card className="min-w-0 lg:col-span-5">
           <CardHeader>
             <h2 className="text-base font-bold text-[var(--text-primary)]">
               Quick Management

@@ -3,6 +3,7 @@ import type {
   AdminBlogCategoryResponse,
   AdminBlogPostResponse,
   AdminBlogTagResponse,
+  AdminBrandingResponse,
   AdminEducationResponse,
   AdminExperienceResponse,
   AdminInquiryDetailResponse,
@@ -38,6 +39,22 @@ import type {
   UpsertSocialLinkRequest,
 } from "../../types";
 import { apiRequest, clearCookieValue, ensureCsrfToken } from "./http-client";
+
+async function revalidatePublicTags(tags: string[]): Promise<void> {
+  if (typeof window === "undefined" || tags.length === 0) {
+    return;
+  }
+  try {
+    await fetch("/api/revalidate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tags }),
+      cache: "no-store",
+    });
+  } catch {
+    // Best-effort cache invalidation; never fail the admin mutation itself.
+  }
+}
 
 /* ===========================
    Auth
@@ -78,10 +95,48 @@ export async function getAdminProfile(): Promise<AdminProfileResponse> {
 export async function updateAdminProfile(
   payload: UpsertProfileRequest,
 ): Promise<AdminProfileResponse> {
-  return apiRequest<AdminProfileResponse>("/admin/profile", {
+  const result = await apiRequest<AdminProfileResponse>("/admin/profile", {
     method: "PUT",
     body: payload,
   });
+  await revalidatePublicTags(["public-profile"]);
+  return result;
+}
+
+/* ===========================
+   Branding & Favicon
+   =========================== */
+
+export async function getAdminBranding(): Promise<AdminBrandingResponse> {
+  return apiRequest<AdminBrandingResponse>("/admin/branding");
+}
+
+export async function uploadAdminFavicon(file: File): Promise<AdminMediaResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return apiRequest<AdminMediaResponse>("/admin/branding/favicon/upload", {
+    method: "POST",
+    formData,
+  });
+}
+
+export async function updateAdminBranding(
+  faviconMediaId: string | null,
+): Promise<AdminBrandingResponse> {
+  const result = await apiRequest<AdminBrandingResponse>("/admin/branding", {
+    method: "PUT",
+    body: { faviconMediaId },
+  });
+  await revalidatePublicTags(["public-branding"]);
+  return result;
+}
+
+export async function removeAdminFavicon(): Promise<AdminBrandingResponse> {
+  const result = await apiRequest<AdminBrandingResponse>("/admin/branding/favicon", {
+    method: "DELETE",
+  });
+  await revalidatePublicTags(["public-branding"]);
+  return result;
 }
 
 /* ===========================
@@ -95,26 +150,31 @@ export async function listAdminSkills(): Promise<AdminSkillResponse[]> {
 export async function createAdminSkill(
   payload: UpsertSkillRequest,
 ): Promise<AdminSkillResponse> {
-  return apiRequest<AdminSkillResponse>("/admin/skills", {
+  const result = await apiRequest<AdminSkillResponse>("/admin/skills", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags(["public-skills"]);
+  return result;
 }
 
 export async function updateAdminSkill(
   id: string,
   payload: UpsertSkillRequest,
 ): Promise<AdminSkillResponse> {
-  return apiRequest<AdminSkillResponse>(`/admin/skills/${encodeURIComponent(id)}`, {
+  const result = await apiRequest<AdminSkillResponse>(`/admin/skills/${encodeURIComponent(id)}`, {
     method: "PUT",
     body: payload,
   });
+  await revalidatePublicTags(["public-skills"]);
+  return result;
 }
 
 export async function deleteAdminSkill(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/skills/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/skills/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags(["public-skills"]);
 }
 
 /* ===========================
@@ -128,29 +188,34 @@ export async function listAdminExperience(): Promise<AdminExperienceResponse[]> 
 export async function createAdminExperience(
   payload: UpsertExperienceRequest,
 ): Promise<AdminExperienceResponse> {
-  return apiRequest<AdminExperienceResponse>("/admin/experience", {
+  const result = await apiRequest<AdminExperienceResponse>("/admin/experience", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags(["public-experience"]);
+  return result;
 }
 
 export async function updateAdminExperience(
   id: string,
   payload: UpsertExperienceRequest,
 ): Promise<AdminExperienceResponse> {
-  return apiRequest<AdminExperienceResponse>(
+  const result = await apiRequest<AdminExperienceResponse>(
     `/admin/experience/${encodeURIComponent(id)}`,
     {
       method: "PUT",
       body: payload,
     },
   );
+  await revalidatePublicTags(["public-experience"]);
+  return result;
 }
 
 export async function deleteAdminExperience(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/experience/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/experience/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags(["public-experience"]);
 }
 
 /* ===========================
@@ -164,29 +229,34 @@ export async function listAdminEducation(): Promise<AdminEducationResponse[]> {
 export async function createAdminEducation(
   payload: UpsertEducationRequest,
 ): Promise<AdminEducationResponse> {
-  return apiRequest<AdminEducationResponse>("/admin/education", {
+  const result = await apiRequest<AdminEducationResponse>("/admin/education", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags(["public-education"]);
+  return result;
 }
 
 export async function updateAdminEducation(
   id: string,
   payload: UpsertEducationRequest,
 ): Promise<AdminEducationResponse> {
-  return apiRequest<AdminEducationResponse>(
+  const result = await apiRequest<AdminEducationResponse>(
     `/admin/education/${encodeURIComponent(id)}`,
     {
       method: "PUT",
       body: payload,
     },
   );
+  await revalidatePublicTags(["public-education"]);
+  return result;
 }
 
 export async function deleteAdminEducation(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/education/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/education/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags(["public-education"]);
 }
 
 /* ===========================
@@ -200,29 +270,34 @@ export async function listAdminSocialLinks(): Promise<AdminSocialLinkResponse[]>
 export async function createAdminSocialLink(
   payload: UpsertSocialLinkRequest,
 ): Promise<AdminSocialLinkResponse> {
-  return apiRequest<AdminSocialLinkResponse>("/admin/social-links", {
+  const result = await apiRequest<AdminSocialLinkResponse>("/admin/social-links", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags(["public-social-links"]);
+  return result;
 }
 
 export async function updateAdminSocialLink(
   id: string,
   payload: UpsertSocialLinkRequest,
 ): Promise<AdminSocialLinkResponse> {
-  return apiRequest<AdminSocialLinkResponse>(
+  const result = await apiRequest<AdminSocialLinkResponse>(
     `/admin/social-links/${encodeURIComponent(id)}`,
     {
       method: "PUT",
       body: payload,
     },
   );
+  await revalidatePublicTags(["public-social-links"]);
+  return result;
 }
 
 export async function deleteAdminSocialLink(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/social-links/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/social-links/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags(["public-social-links"]);
 }
 
 /* ===========================
@@ -247,47 +322,61 @@ export async function listAdminProjects(params?: {
 export async function createAdminProject(
   payload: UpsertProjectRequest,
 ): Promise<AdminProjectResponse> {
-  return apiRequest<AdminProjectResponse>("/admin/projects", {
+  const result = await apiRequest<AdminProjectResponse>("/admin/projects", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags(["public-projects", `public-project:${result.slug}`]);
+  return result;
 }
 
 export async function updateAdminProject(
   id: string,
   payload: UpsertProjectRequest,
 ): Promise<AdminProjectResponse> {
-  return apiRequest<AdminProjectResponse>(`/admin/projects/${encodeURIComponent(id)}`, {
-    method: "PUT",
-    body: payload,
-  });
+  const result = await apiRequest<AdminProjectResponse>(
+    `/admin/projects/${encodeURIComponent(id)}`,
+    {
+      method: "PUT",
+      body: payload,
+    },
+  );
+  await revalidatePublicTags(["public-projects", `public-project:${result.slug}`]);
+  return result;
 }
 
 export async function publishAdminProject(id: string): Promise<AdminProjectResponse> {
-  return apiRequest<AdminProjectResponse>(
+  const result = await apiRequest<AdminProjectResponse>(
     `/admin/projects/${encodeURIComponent(id)}/publish`,
     { method: "POST" },
   );
+  await revalidatePublicTags(["public-projects", `public-project:${result.slug}`]);
+  return result;
 }
 
 export async function unpublishAdminProject(id: string): Promise<AdminProjectResponse> {
-  return apiRequest<AdminProjectResponse>(
+  const result = await apiRequest<AdminProjectResponse>(
     `/admin/projects/${encodeURIComponent(id)}/unpublish`,
     { method: "POST" },
   );
+  await revalidatePublicTags(["public-projects", `public-project:${result.slug}`]);
+  return result;
 }
 
 export async function archiveAdminProject(id: string): Promise<AdminProjectResponse> {
-  return apiRequest<AdminProjectResponse>(
+  const result = await apiRequest<AdminProjectResponse>(
     `/admin/projects/${encodeURIComponent(id)}/archive`,
     { method: "POST" },
   );
+  await revalidatePublicTags(["public-projects", `public-project:${result.slug}`]);
+  return result;
 }
 
 export async function deleteAdminProject(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/projects/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/projects/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags(["public-projects"]);
 }
 
 /* ===========================
@@ -314,47 +403,90 @@ export async function listAdminBlogPosts(params?: {
 export async function createAdminBlogPost(
   payload: UpsertBlogPostRequest,
 ): Promise<AdminBlogPostResponse> {
-  return apiRequest<AdminBlogPostResponse>("/admin/blog-posts", {
+  const result = await apiRequest<AdminBlogPostResponse>("/admin/blog-posts", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags([
+    "public-blog-posts",
+    "public-blog-categories",
+    "public-blog-tags",
+    `public-blog-post:${result.slug}`,
+  ]);
+  return result;
 }
 
 export async function updateAdminBlogPost(
   id: string,
   payload: UpsertBlogPostRequest,
 ): Promise<AdminBlogPostResponse> {
-  return apiRequest<AdminBlogPostResponse>(`/admin/blog-posts/${encodeURIComponent(id)}`, {
-    method: "PUT",
-    body: payload,
-  });
+  const result = await apiRequest<AdminBlogPostResponse>(
+    `/admin/blog-posts/${encodeURIComponent(id)}`,
+    {
+      method: "PUT",
+      body: payload,
+    },
+  );
+  await revalidatePublicTags([
+    "public-blog-posts",
+    "public-blog-categories",
+    "public-blog-tags",
+    `public-blog-post:${result.slug}`,
+  ]);
+  return result;
 }
 
 export async function publishAdminBlogPost(id: string): Promise<AdminBlogPostResponse> {
-  return apiRequest<AdminBlogPostResponse>(
+  const result = await apiRequest<AdminBlogPostResponse>(
     `/admin/blog-posts/${encodeURIComponent(id)}/publish`,
     { method: "POST" },
   );
+  await revalidatePublicTags([
+    "public-blog-posts",
+    "public-blog-categories",
+    "public-blog-tags",
+    `public-blog-post:${result.slug}`,
+  ]);
+  return result;
 }
 
 export async function unpublishAdminBlogPost(id: string): Promise<AdminBlogPostResponse> {
-  return apiRequest<AdminBlogPostResponse>(
+  const result = await apiRequest<AdminBlogPostResponse>(
     `/admin/blog-posts/${encodeURIComponent(id)}/unpublish`,
     { method: "POST" },
   );
+  await revalidatePublicTags([
+    "public-blog-posts",
+    "public-blog-categories",
+    "public-blog-tags",
+    `public-blog-post:${result.slug}`,
+  ]);
+  return result;
 }
 
 export async function archiveAdminBlogPost(id: string): Promise<AdminBlogPostResponse> {
-  return apiRequest<AdminBlogPostResponse>(
+  const result = await apiRequest<AdminBlogPostResponse>(
     `/admin/blog-posts/${encodeURIComponent(id)}/archive`,
     { method: "POST" },
   );
+  await revalidatePublicTags([
+    "public-blog-posts",
+    "public-blog-categories",
+    "public-blog-tags",
+    `public-blog-post:${result.slug}`,
+  ]);
+  return result;
 }
 
 export async function deleteAdminBlogPost(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/blog-posts/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/blog-posts/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags([
+    "public-blog-posts",
+    "public-blog-categories",
+    "public-blog-tags",
+  ]);
 }
 
 export async function listAdminBlogCategories(
@@ -369,16 +501,19 @@ export async function listAdminBlogCategories(
 export async function createAdminBlogCategory(
   payload: UpsertBlogCategoryRequest,
 ): Promise<AdminBlogCategoryResponse> {
-  return apiRequest<AdminBlogCategoryResponse>("/admin/blog-categories", {
+  const result = await apiRequest<AdminBlogCategoryResponse>("/admin/blog-categories", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags(["public-blog-categories", "public-blog-posts"]);
+  return result;
 }
 
 export async function deleteAdminBlogCategory(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/blog-categories/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/blog-categories/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags(["public-blog-categories", "public-blog-posts"]);
 }
 
 export async function listAdminBlogTags(
@@ -393,16 +528,19 @@ export async function listAdminBlogTags(
 export async function createAdminBlogTag(
   payload: UpsertBlogTagRequest,
 ): Promise<AdminBlogTagResponse> {
-  return apiRequest<AdminBlogTagResponse>("/admin/blog-tags", {
+  const result = await apiRequest<AdminBlogTagResponse>("/admin/blog-tags", {
     method: "POST",
     body: payload,
   });
+  await revalidatePublicTags(["public-blog-tags", "public-blog-posts"]);
+  return result;
 }
 
 export async function deleteAdminBlogTag(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/blog-tags/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/blog-tags/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags(["public-blog-tags", "public-blog-posts"]);
 }
 
 /* ===========================
@@ -458,16 +596,29 @@ export async function updateAdminMediaMetadata(
   id: string,
   payload: UpdateMediaMetadataRequest,
 ): Promise<AdminMediaResponse> {
-  return apiRequest<AdminMediaResponse>(`/admin/media/${encodeURIComponent(id)}`, {
+  const result = await apiRequest<AdminMediaResponse>(`/admin/media/${encodeURIComponent(id)}`, {
     method: "PATCH",
     body: payload,
   });
+  await revalidatePublicTags([
+    "public-profile",
+    "public-projects",
+    "public-blog-posts",
+    "public-branding",
+  ]);
+  return result;
 }
 
 export async function deleteAdminMedia(id: string): Promise<void> {
-  return apiRequest<void>(`/admin/media/${encodeURIComponent(id)}`, {
+  await apiRequest<void>(`/admin/media/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+  await revalidatePublicTags([
+    "public-profile",
+    "public-projects",
+    "public-blog-posts",
+    "public-branding",
+  ]);
 }
 
 /* ===========================
@@ -546,15 +697,19 @@ export async function uploadAdminResume(
   if (versionLabel?.trim()) {
     formData.append("versionLabel", versionLabel.trim());
   }
-  return apiRequest<AdminResumeResponse>("/admin/resume", {
+  const result = await apiRequest<AdminResumeResponse>("/admin/resume", {
     method: "POST",
     formData,
   });
+  await revalidatePublicTags(["public-profile"]);
+  return result;
 }
 
 export async function selectAdminResume(id: string): Promise<AdminResumeResponse> {
-  return apiRequest<AdminResumeResponse>(
+  const result = await apiRequest<AdminResumeResponse>(
     `/admin/resume/${encodeURIComponent(id)}/select`,
     { method: "POST" },
   );
+  await revalidatePublicTags(["public-profile"]);
+  return result;
 }
