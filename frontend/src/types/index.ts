@@ -6,6 +6,8 @@ export interface PageResponse<T> {
   totalPages: number;
 }
 
+export type PortraitMode = "STOCK" | "UPLOADED" | "NONE";
+
 export interface PublicProfile {
   fullName: string;
   headline: string;
@@ -15,6 +17,8 @@ export interface PublicProfile {
   availabilityStatus: string;
   availabilityMessage: string | null;
   publicEmail: string | null;
+  portraitMediaId?: string | null;
+  portraitMode?: PortraitMode;
 }
 
 export interface PublicSkill {
@@ -170,6 +174,8 @@ export interface AdminProfileResponse {
   availabilityStatus: string;
   availabilityMessage: string | null;
   publicEmail: string | null;
+  portraitMediaId?: string | null;
+  portraitMode?: PortraitMode;
   createdAt: string;
   updatedAt: string;
 }
@@ -183,6 +189,8 @@ export interface UpsertProfileRequest {
   availabilityStatus: string;
   availabilityMessage: string | null;
   publicEmail: string | null;
+  portraitMediaId?: string | null;
+  portraitMode?: PortraitMode;
 }
 
 export interface AdminSkillResponse {

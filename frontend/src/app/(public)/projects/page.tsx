@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProjectsBrowser } from "@/components/public/ProjectsBrowser";
-import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Feedback";
 import { getPublicProfile, getPublicProjects } from "@/lib/api/public-client";
 import { publicEnv } from "@/lib/env";
@@ -24,9 +23,11 @@ async function ProjectsListContent() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <div className="max-w-2xl space-y-3">
-        <Badge variant="accent">Case Studies</Badge>
-        <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
+      <div className="max-w-2xl space-y-2.5">
+        <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+          Case Studies
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
           Engineering Projects
         </h1>
         <p className="text-base text-[var(--text-secondary)]">

@@ -78,7 +78,7 @@ export default function AdminOverviewPage() {
           sub: `${stats.publishedProjects} published`,
           icon: FolderKanban,
           href: "/admin/projects",
-          color: "text-[#635BFF]",
+          color: "text-[var(--accent-primary)]",
         },
         {
           label: "Published Projects",
@@ -94,7 +94,7 @@ export default function AdminOverviewPage() {
           sub: `${stats.publishedPosts} published`,
           icon: FileText,
           href: "/admin/blog",
-          color: "text-[#22C7D6]",
+          color: "text-[var(--accent-secondary)]",
         },
         {
           label: "Published Blog Posts",
@@ -130,14 +130,14 @@ export default function AdminOverviewPage() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             href="/admin/projects"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#635BFF] px-4 text-xs font-semibold text-white hover:bg-[#5249F5]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-4 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             New Project
           </Link>
           <Link
             href="/admin/blog"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-4 text-xs font-semibold text-[var(--text-primary)] hover:border-[#635BFF]/40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)]/40"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             New Post
@@ -163,7 +163,7 @@ export default function AdminOverviewPage() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="group rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 shadow-xs transition-all hover:border-[#635BFF]/40"
+                className="group rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 transition-colors hover:border-[var(--accent-primary)]/40"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-[var(--text-secondary)]">
@@ -171,7 +171,7 @@ export default function AdminOverviewPage() {
                   </span>
                   <Icon className={`h-4 w-4 ${item.color}`} aria-hidden="true" />
                 </div>
-                <p className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                <p className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
                   {item.value}
                 </p>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">{item.sub}</p>
@@ -194,7 +194,7 @@ export default function AdminOverviewPage() {
             </div>
             <Link
               href="/admin/inquiries"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#635BFF] hover:underline dark:text-[#9D97FF]"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] hover:underline"
             >
               View all
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -282,9 +282,9 @@ export default function AdminOverviewPage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center gap-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-3.5 transition-colors hover:border-[#635BFF]/40"
+                  className="flex items-center gap-3.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] p-3.5 transition-colors hover:border-[var(--accent-primary)]/40"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#635BFF]/10 text-[#635BFF]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">

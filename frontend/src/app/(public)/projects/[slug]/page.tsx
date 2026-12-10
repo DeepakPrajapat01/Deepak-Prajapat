@@ -1,11 +1,10 @@
-import { ArrowLeft, ArrowUpRight, Calendar, FolderGit2, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Calendar, FolderGit2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { OptimizedImage } from "@/components/OptimizedImage";
-import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Feedback";
 import {
   buildPublicMediaUrl,
@@ -69,7 +68,7 @@ async function ProjectDetailContent({
         <div>
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[#635BFF]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to projects
@@ -77,45 +76,47 @@ async function ProjectDetailContent({
         </div>
 
         <header className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-secondary)]">
             {project.featured ? (
-              <Badge variant="accent">
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
+              <span className="rounded-md border border-[var(--accent-primary)]/25 bg-[var(--accent-primary)]/8 px-2 py-0.5 font-medium text-[var(--accent-primary)]">
                 Featured Case Study
-              </Badge>
+              </span>
             ) : null}
             {project.publishedAt ? (
-              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1.5 tabular-nums">
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 Published {formatDate(project.publishedAt)}
               </span>
             ) : null}
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl">
             {project.title}
           </h1>
-          <p className="text-lg leading-relaxed text-[var(--text-secondary)]">
+          <p className="max-w-3xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
             {project.summary}
           </p>
 
           {project.technologies.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-1.5">
               {project.technologies.map((tech) => (
-                <Badge key={tech} variant="default" className="font-mono text-xs">
+                <li
+                  key={tech}
+                  className="rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]"
+                >
                   {tech}
-                </Badge>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             {project.liveUrl ? (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#635BFF] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#5249F5]"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
                 Live Demo
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -126,7 +127,7 @@ async function ProjectDetailContent({
                 href={project.repositoryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-5 text-sm font-semibold text-[var(--text-primary)] hover:border-[#635BFF]/40"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40"
               >
                 <FolderGit2 className="h-4 w-4" aria-hidden="true" />
                 Source Code
@@ -136,7 +137,7 @@ async function ProjectDetailContent({
         </header>
 
         {thumbnailUrl ? (
-          <div className="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
             <OptimizedImage
               src={thumbnailUrl}
               alt={project.title}
@@ -146,11 +147,11 @@ async function ProjectDetailContent({
           </div>
         ) : null}
 
-        {(project.problemStatement || project.solution) ? (
+        {project.problemStatement || project.solution ? (
           <div className="grid gap-6 md:grid-cols-2">
             {project.problemStatement ? (
-              <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6">
-                <h2 className="text-sm font-bold tracking-wide text-[#635BFF] uppercase dark:text-[#9D97FF]">
+              <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6">
+                <h2 className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
                   The Problem
                 </h2>
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -160,9 +161,9 @@ async function ProjectDetailContent({
             ) : null}
 
             {project.solution ? (
-              <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6">
-                <h2 className="text-sm font-bold tracking-wide text-[#22C7D6] uppercase">
-                  The Solution
+              <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6">
+                <h2 className="font-mono text-xs font-medium tracking-wider text-[var(--accent-secondary)] uppercase">
+                  Engineering Approach
                 </h2>
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[var(--text-secondary)]">
                   {project.solution}
@@ -172,23 +173,25 @@ async function ProjectDetailContent({
           </div>
         ) : null}
 
-        <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-[var(--text-primary)]">
-            Architecture & Implementation
+        <section className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-8">
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+            Architecture &amp; Implementation
           </h2>
-          <div className="mt-4 whitespace-pre-line text-base leading-relaxed text-[var(--text-secondary)]">
+          <div className="mt-4 max-w-[68ch] whitespace-pre-line text-base leading-relaxed text-[var(--text-secondary)]">
             {project.content}
           </div>
         </section>
 
         {project.media.length > 0 ? (
           <section className="space-y-4">
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">Gallery</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              Gallery
+            </h2>
             <div className="grid gap-5 sm:grid-cols-2">
               {project.media.map((item) => (
                 <figure
                   key={item.deliveryUrl}
-                  className="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)]"
+                  className="overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]"
                 >
                   <OptimizedImage
                     src={item.deliveryUrl}
@@ -198,7 +201,7 @@ async function ProjectDetailContent({
                     className="aspect-video w-full object-cover"
                   />
                   {item.caption ? (
-                    <figcaption className="px-4 py-3 text-xs text-[var(--text-secondary)]">
+                    <figcaption className="border-t border-[var(--border-color)] px-4 py-2.5 text-xs text-[var(--text-secondary)]">
                       {item.caption}
                     </figcaption>
                   ) : null}

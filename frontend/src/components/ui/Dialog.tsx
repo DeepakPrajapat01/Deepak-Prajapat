@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 
@@ -20,6 +21,8 @@ export function Dialog({
   maxWidthClass = "max-w-2xl",
   children,
 }: DialogProps) {
+  const prefersReduced = useReducedMotion();
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -36,43 +39,53 @@ export function Dialog({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="dialog-title"
-    >
-      <div
-        className="fixed inset-0 bg-[#101525]/70 backdrop-blur-xs"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <div
-        className={`relative z-10 flex max-h-[90vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xl`}
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-color)] px-6 py-4">
-          <div>
-            <h2 id="dialog-title" className="text-lg font-semibold text-[var(--text-primary)]">
-              {title}
-            </h2>
-            {description ? (
-              <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{description}</p>
-            ) : null}
-          </div>
-          <button
-            type="button"
+    <AnimatePresence>
+      {open ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dialog-title"
+        >
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 bg-[#0B0D12]/65 backdrop-blur-xs"
             onClick={onClose}
-            aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+            aria-hidden="true"
+          />
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, scale: 0.97, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className={`relative z-10 flex max-h-[90vh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-2xl`}
           >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+            <div className="flex items-start justify-between gap-4 border-b border-[var(--border-color)] px-6 py-4">
+              <div>
+                <h2 id="dialog-title" className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                  {title}
+                </h2>
+                {description ? (
+                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{description}</p>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close dialog"
+                className="rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-6">{children}</div>
+          </motion.div>
         </div>
-        <div className="overflow-y-auto p-6">{children}</div>
-      </div>
-    </div>
+      ) : null}
+    </AnimatePresence>
   );
 }

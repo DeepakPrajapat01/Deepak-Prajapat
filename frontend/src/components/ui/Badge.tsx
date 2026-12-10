@@ -6,9 +6,9 @@ const BADGE_CLASSES: Record<BadgeVariant, string> = {
   default:
     "border border-[var(--border-color)] bg-[var(--bg-muted)] text-[var(--text-secondary)]",
   accent:
-    "border border-[#635BFF]/25 bg-[#635BFF]/10 text-[#635BFF] dark:text-[#9D97FF]",
+    "border border-[var(--accent-primary)]/20 bg-[var(--accent-primary)]/8 text-[var(--accent-primary)]",
   cyan:
-    "border border-[#22C7D6]/30 bg-[#22C7D6]/10 text-[#0E7C86] dark:text-[#22C7D6]",
+    "border border-[var(--accent-secondary)]/25 bg-[var(--accent-secondary)]/10 text-[var(--accent-secondary)]",
   success:
     "border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   warning:
@@ -27,7 +27,7 @@ export function Badge({
 }: HTMLAttributes<HTMLSpanElement> & { variant?: BadgeVariant }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${BADGE_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium tracking-tight ${BADGE_CLASSES[variant]} ${className}`}
       {...props}
     >
       {children}

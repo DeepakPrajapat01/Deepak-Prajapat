@@ -51,7 +51,7 @@ export function BlogBrowser({
 
   return (
     <div className="space-y-8">
-      <div className="space-y-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-4">
+      <div className="space-y-3.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3.5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
@@ -64,7 +64,7 @@ export function BlogBrowser({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search articles by title, summary, or tag..."
               aria-label="Search blog posts"
-              className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] py-2 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[#635BFF] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] py-2 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </div>
 
@@ -73,7 +73,7 @@ export function BlogBrowser({
               aria-label="Filter by tag"
               value={selectedTag}
               onChange={(e) => setSelectedTag(e.target.value)}
-              className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#635BFF] focus:outline-none"
+              className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
               <option value="ALL">All Tags</option>
               {tags.map((tag) => (
@@ -86,13 +86,13 @@ export function BlogBrowser({
         </div>
 
         {categories.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => setSelectedCategory("ALL")}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 selectedCategory === "ALL"
-                  ? "bg-[#635BFF] text-white"
+                  ? "bg-[var(--accent-primary)] text-white"
                   : "border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -103,9 +103,9 @@ export function BlogBrowser({
                 key={cat.slug}
                 type="button"
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                   selectedCategory === cat.slug
-                    ? "bg-[#635BFF] text-white"
+                    ? "bg-[var(--accent-primary)] text-white"
                     : "border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -119,7 +119,7 @@ export function BlogBrowser({
       {filtered.length === 0 ? (
         <EmptyState
           title="No matching articles"
-          description="Try adjusting your search query or clearing the selected category/tag."
+          description="Try clearing your search or selecting another topic."
         />
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

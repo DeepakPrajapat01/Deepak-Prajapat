@@ -12,7 +12,6 @@ import {
   LogOut,
   Menu,
   Settings,
-  Terminal,
   UserCircle,
   X,
 } from "lucide-react";
@@ -64,13 +63,34 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         }
       } catch {
         if (active) {
+          setUser(null);
+          setChecking(true);
           router.replace("/admin/login");
         }
       }
     }
     void verify();
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setChecking(true);
+        void verify();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void verify();
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     return () => {
       active = false;
+      window.removeEventListener("pageshow", handlePageShow);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [router]);
 
@@ -84,10 +104,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         variant: "info",
       });
     } catch {
-      // Even if session already expired, redirect to login
+      // Even if session already expired, clear local state and redirect to login
     } finally {
+      setUser(null);
+      setMobileOpen(false);
       setLoggingOut(false);
       router.replace("/admin/login");
+      router.refresh();
     }
   }
 
@@ -106,14 +129,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-2.5 border-b border-[var(--border-color)] px-5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#635BFF] to-[#22C7D6] text-white">
-          <Terminal className="h-4 w-4" aria-hidden="true" />
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] font-mono text-xs font-semibold text-[var(--accent-primary)]">
+          ~/
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-[var(--text-primary)]">
+          <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
             Portfolio Admin
           </p>
-          <p className="truncate text-[11px] text-[var(--text-secondary)]">
+          <p className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
             {user.displayName}
           </p>
         </div>
@@ -131,9 +154,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 active
-                  ? "bg-[#635BFF] text-white shadow-sm shadow-[#635BFF]/20"
+                  ? "bg-[var(--accent-primary)] text-white"
                   : "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -149,7 +172,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[#635BFF]/40 hover:text-[var(--text-primary)]"
+          className="flex items-center justify-between rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)]"
         >
           <span>View Public Site</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { OptimizedImage } from "@/components/OptimizedImage";
-import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Feedback";
 import {
   buildPublicMediaUrl,
@@ -69,53 +68,59 @@ async function BlogPostDetailContent({
         <div>
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[#635BFF]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to all articles
           </Link>
         </div>
 
-        <header className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-secondary)]">
+        <header className="space-y-4 border-b border-[var(--border-color)] pb-8">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-secondary)] tabular-nums">
             {post.categories.map((cat) => (
-              <Badge key={cat.slug} variant="cyan">
+              <span
+                key={cat.slug}
+                className="rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] px-2 py-0.5 text-[var(--accent-primary)]"
+              >
                 {cat.name}
-              </Badge>
+              </span>
             ))}
             {post.publishedAt ? (
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 {formatDate(post.publishedAt)}
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {post.readingTimeMinutes} min read
             </span>
           </div>
 
-          <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-[2.5rem] lg:leading-[1.15]">
             {post.title}
           </h1>
 
-          <p className="text-lg leading-relaxed text-[var(--text-secondary)]">
+          <p className="text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
             {post.excerpt}
           </p>
 
           {post.tags.length > 0 ? (
             <div className="flex flex-wrap gap-2 pt-1">
               {post.tags.map((tag) => (
-                <Badge key={tag.slug} variant="default">
+                <span
+                  key={tag.slug}
+                  className="font-mono text-xs text-[var(--text-secondary)]"
+                >
                   #{tag.name}
-                </Badge>
+                </span>
               ))}
             </div>
           ) : null}
         </header>
 
         {coverUrl ? (
-          <div className="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
             <OptimizedImage
               src={coverUrl}
               alt={post.title}
@@ -127,7 +132,7 @@ async function BlogPostDetailContent({
 
         {/* Server-sanitized HTML rendered safely via backend allowlist */}
         <div
-          className="article-prose rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 sm:p-10"
+          className="article-prose"
           dangerouslySetInnerHTML={{ __html: post.renderedHtml }}
         />
       </article>

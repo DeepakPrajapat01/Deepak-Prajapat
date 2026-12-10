@@ -1,20 +1,18 @@
-import { Calendar, Download, GraduationCap, Mail, MapPin } from "lucide-react";
+import { Download, GraduationCap, Mail, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { ExperienceTimeline } from "@/components/public/ExperienceTimeline";
+import { ProfilePortrait } from "@/components/public/ProfilePortrait";
 import { SkillBadgeGrid } from "@/components/public/SkillBadgeGrid";
 import { SocialIcon } from "@/components/public/SocialIcon";
-import { Badge } from "@/components/ui/Badge";
 import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import {
   buildPublicResumeUrl,
-  getPublicBlogPosts,
   getPublicEducation,
   getPublicExperience,
   getPublicProfile,
-  getPublicProjects,
   getPublicSkills,
   getPublicSocialLinks,
 } from "@/lib/api/public-client";
@@ -37,15 +35,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function AboutContent() {
-  const [profile, skills, experience, education, socialLinks, projectsPage, postsPage] =
+  const [profile, skills, experience, education, socialLinks] =
     await Promise.all([
       getPublicProfile(),
       getPublicSkills(),
       getPublicExperience(),
       getPublicEducation(),
       getPublicSocialLinks(),
-      getPublicProjects(0, 1),
-      getPublicBlogPosts(0, 1),
     ]);
 
   const personJsonLd = profile
@@ -59,31 +55,33 @@ async function AboutContent() {
         {/* Header / Bio */}
         <section className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="space-y-5 lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="accent">About</Badge>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--text-secondary)]">
+              <span className="font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+                About
+              </span>
               {profile?.availabilityStatus ? (
-                <Badge variant="cyan">
+                <span className="rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] px-2 py-0.5 text-[var(--text-primary)]">
                   {formatAvailabilityLabel(profile.availabilityStatus)}
-                </Badge>
+                </span>
               ) : null}
               {profile?.locationDisplay ? (
-                <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                   {profile.locationDisplay}
                 </span>
               ) : null}
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl lg:text-5xl">
               {profile?.fullName ?? "Developer Profile"}
             </h1>
             {profile?.headline ? (
-              <p className="text-xl font-semibold text-[#635BFF] dark:text-[#9D97FF]">
+              <p className="text-lg font-medium text-[var(--accent-primary)] sm:text-xl">
                 {profile.headline}
               </p>
             ) : null}
 
-            <div className="space-y-4 text-base leading-relaxed text-[var(--text-secondary)]">
+            <div className="max-w-[65ch] space-y-4 text-base leading-relaxed text-[var(--text-secondary)]">
               {profile?.longBio ? (
                 <p className="whitespace-pre-line">{profile.longBio}</p>
               ) : (
@@ -96,82 +94,114 @@ async function AboutContent() {
                 href={buildPublicResumeUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#635BFF] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#5249F5]"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download Resume
               </a>
               <Link
                 href="/contact"
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-5 text-sm font-semibold text-[var(--text-primary)] hover:border-[#635BFF]/40"
+                className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40"
               >
-                <Mail className="h-4 w-4 text-[#22C7D6]" aria-hidden="true" />
+                <Mail className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
                 Get in Touch
               </Link>
             </div>
           </div>
 
-          <aside className="space-y-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 lg:col-span-4">
-            <h2 className="text-sm font-bold tracking-wide text-[var(--text-primary)] uppercase">
-              Portfolio Snapshot
-            </h2>
-            <dl className="grid grid-cols-2 gap-4">
-              <div className="rounded-xl bg-[var(--bg-primary)] p-3.5">
-                <dt className="text-xs text-[var(--text-secondary)]">Projects</dt>
-                <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-                  {projectsPage.totalElements}
-                </dd>
-              </div>
-              <div className="rounded-xl bg-[var(--bg-primary)] p-3.5">
-                <dt className="text-xs text-[var(--text-secondary)]">Articles</dt>
-                <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-                  {postsPage.totalElements}
-                </dd>
-              </div>
-              <div className="rounded-xl bg-[var(--bg-primary)] p-3.5">
-                <dt className="text-xs text-[var(--text-secondary)]">Skills</dt>
-                <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-                  {skills.length}
-                </dd>
-              </div>
-              <div className="rounded-xl bg-[var(--bg-primary)] p-3.5">
-                <dt className="text-xs text-[var(--text-secondary)]">Roles</dt>
-                <dd className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-                  {experience.length}
-                </dd>
-              </div>
-            </dl>
+          <aside className="space-y-4 lg:col-span-4">
+            <div className="mx-auto max-w-[260px] lg:max-w-none">
+              <ProfilePortrait
+                fullName={profile?.fullName ?? publicEnv.appName}
+                headline={profile?.headline ?? "Software Developer"}
+                portraitMediaId={profile?.portraitMediaId}
+                portraitMode={profile?.portraitMode ?? "STOCK"}
+                priority={false}
+              />
+            </div>
 
-            {socialLinks.length > 0 ? (
-              <div className="border-t border-[var(--border-color)] pt-4">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-[var(--text-secondary)] uppercase">
-                  Connect
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {socialLinks.map((link) => (
-                    <a
-                      key={`${link.platform}-${link.url}`}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[#635BFF]/40 hover:text-[var(--text-primary)]"
-                    >
-                      <SocialIcon platform={link.platform} className="h-3.5 w-3.5" />
-                      {link.label || link.platform}
-                    </a>
-                  ))}
-                </div>
+            <div className="overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)]">
+              <div className="border-b border-[var(--border-color)] bg-[var(--bg-muted)]/60 px-5 py-3">
+                <h2 className="font-mono text-xs font-medium tracking-wider text-[var(--text-secondary)] uppercase">
+                  Details
+                </h2>
               </div>
-            ) : null}
+            <dl className="divide-y divide-[var(--border-color)] text-sm">
+              {profile?.availabilityStatus ? (
+                <div className="px-5 py-3.5">
+                  <dt className="font-mono text-[11px] text-[var(--text-secondary)] uppercase">
+                    Status
+                  </dt>
+                  <dd className="mt-1 font-medium text-[var(--text-primary)]">
+                    {formatAvailabilityLabel(profile.availabilityStatus)}
+                  </dd>
+                  {profile.availabilityMessage ? (
+                    <dd className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                      {profile.availabilityMessage}
+                    </dd>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {profile?.locationDisplay ? (
+                <div className="px-5 py-3.5">
+                  <dt className="font-mono text-[11px] text-[var(--text-secondary)] uppercase">
+                    Location
+                  </dt>
+                  <dd className="mt-1 text-[var(--text-primary)]">{profile.locationDisplay}</dd>
+                </div>
+              ) : null}
+
+              {profile?.publicEmail ? (
+                <div className="px-5 py-3.5">
+                  <dt className="font-mono text-[11px] text-[var(--text-secondary)] uppercase">
+                    Email
+                  </dt>
+                  <dd className="mt-1">
+                    <a
+                      href={`mailto:${profile.publicEmail}`}
+                      className="font-mono text-xs text-[var(--accent-primary)] hover:underline"
+                    >
+                      {profile.publicEmail}
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
+
+              {socialLinks.length > 0 ? (
+                <div className="px-5 py-4">
+                  <dt className="mb-2.5 font-mono text-[11px] text-[var(--text-secondary)] uppercase">
+                    Links
+                  </dt>
+                  <dd className="flex flex-wrap gap-2">
+                    {socialLinks.map((link) => (
+                      <a
+                        key={`${link.platform}-${link.url}`}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-color)] bg-[var(--bg-primary)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)]"
+                      >
+                        <SocialIcon platform={link.platform} className="h-3.5 w-3.5" />
+                        {link.label || link.platform}
+                      </a>
+                    ))}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            </div>
           </aside>
         </section>
 
         {/* Skills */}
         <section className="space-y-6">
           <div>
-            <Badge variant="cyan">Technical Toolkit</Badge>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              Skills & Technologies
+            <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+              Technical Toolkit
+            </p>
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+              Skills &amp; Technologies
             </h2>
           </div>
           {skills.length > 0 ? (
@@ -187,8 +217,10 @@ async function AboutContent() {
         {/* Experience */}
         <section className="space-y-6">
           <div>
-            <Badge variant="accent">Career</Badge>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+              Career
+            </p>
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Experience
             </h2>
           </div>
@@ -205,8 +237,10 @@ async function AboutContent() {
         {/* Education */}
         <section id="education" className="space-y-6">
           <div>
-            <Badge variant="cyan">Academic</Badge>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+              Academic
+            </p>
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Education
             </h2>
           </div>
@@ -215,18 +249,18 @@ async function AboutContent() {
               {education.map((edu, idx) => (
                 <article
                   key={`${edu.institution}-${edu.qualification}-${idx}`}
-                  className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6 shadow-xs"
+                  className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-6"
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#635BFF]/10 text-[#635BFF]">
-                        <GraduationCap className="h-5 w-5" aria-hidden="true" />
+                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] text-[var(--accent-primary)]">
+                        <GraduationCap className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
-                        <h3 className="text-base font-bold text-[var(--text-primary)]">
+                        <h3 className="text-base font-semibold text-[var(--text-primary)]">
                           {edu.qualification}
                         </h3>
-                        <p className="text-sm font-medium text-[#635BFF] dark:text-[#9D97FF]">
+                        <p className="text-sm font-medium text-[var(--accent-primary)]">
                           {edu.institution}
                         </p>
                         <p className="text-xs text-[var(--text-secondary)]">
@@ -234,10 +268,9 @@ async function AboutContent() {
                         </p>
                       </div>
                     </div>
-                    <Badge variant="default" className="shrink-0">
-                      <Calendar className="h-3 w-3" aria-hidden="true" />
-                      {formatMonthYear(edu.startDate)} – {formatMonthYear(edu.endDate)}
-                    </Badge>
+                    <span className="font-mono text-xs text-[var(--text-secondary)] tabular-nums">
+                      {formatMonthYear(edu.startDate)} — {formatMonthYear(edu.endDate)}
+                    </span>
                   </div>
                   {edu.description ? (
                     <p className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -249,7 +282,7 @@ async function AboutContent() {
             </div>
           ) : (
             <EmptyState
-              title="No education records yet"
+              title="No education entries yet"
               description="Academic qualifications will appear here once added in the admin panel."
             />
           )}
@@ -263,8 +296,8 @@ export default function AboutPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl space-y-8 px-4 py-16 sm:px-6 lg:px-8">
-          <Skeleton className="h-48 w-full" />
+        <div className="mx-auto max-w-6xl space-y-6 px-4 py-16 sm:px-6 lg:px-8">
+          <Skeleton className="h-40 w-full" />
           <Skeleton className="h-64 w-full" />
         </div>
       }

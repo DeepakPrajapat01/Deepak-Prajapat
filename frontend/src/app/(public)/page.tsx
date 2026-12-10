@@ -1,24 +1,14 @@
-import {
-  ArrowRight,
-  BookOpen,
-  Briefcase,
-  Code2,
-  Download,
-  FolderKanban,
-  Mail,
-  MapPin,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Download, Mail, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
 import { BlogCard } from "@/components/public/BlogCard";
 import { ExperienceTimeline } from "@/components/public/ExperienceTimeline";
+import { ProfilePortrait } from "@/components/public/ProfilePortrait";
 import { ProjectCard } from "@/components/public/ProjectCard";
 import { SkillBadgeGrid } from "@/components/public/SkillBadgeGrid";
 import { SocialIcon } from "@/components/public/SocialIcon";
-import { Badge } from "@/components/ui/Badge";
 import { EmptyState, Skeleton } from "@/components/ui/Feedback";
 import { FadeIn, HeroReveal } from "@/components/ui/Motion";
 import {
@@ -31,7 +21,7 @@ import {
   getPublicSocialLinks,
 } from "@/lib/api/public-client";
 import { publicEnv } from "@/lib/env";
-import { formatAvailabilityLabel, getInitials } from "@/lib/format";
+import { formatAvailabilityLabel } from "@/lib/format";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { buildPersonJsonLd, buildWebSiteJsonLd } from "@/lib/seo/structured-data";
 
@@ -60,48 +50,31 @@ async function HomeContent() {
       getPublicSkills(),
       getPublicExperience(),
       getPublicProjects(0, 6),
-      getPublicBlogPosts(0, 3),
+      getPublicBlogPosts(0, 4),
       getPublicSocialLinks(),
     ]);
 
   const ownerName = profile?.fullName || publicEnv.appName;
-  const headline = profile?.headline || "Full-Stack Software Engineer";
-  const shortBio =
-    profile?.shortBio ||
-    "Designing resilient backend systems, clean APIs, and modern web applications.";
-  const availabilityLabel = formatAvailabilityLabel(profile?.availabilityStatus);
+  const headline = profile?.headline || "Software Developer";
+  const shortBio = profile?.shortBio || "";
+  const availabilityLabel = profile?.availabilityStatus
+    ? formatAvailabilityLabel(profile.availabilityStatus)
+    : null;
   const isAvailable =
-    (profile?.availabilityStatus ?? "AVAILABLE").toUpperCase().includes("AVAILABLE") ||
+    (profile?.availabilityStatus ?? "").toUpperCase().includes("AVAILABLE") ||
     (profile?.availabilityStatus ?? "").toUpperCase().includes("OPEN");
 
   const featuredProjects = projectsPage.content.filter((p) => p.featured).slice(0, 3);
   const displayedProjects =
     featuredProjects.length > 0 ? featuredProjects : projectsPage.content.slice(0, 3);
+  const leadProject = displayedProjects[0] ?? null;
+  const secondaryProjects = displayedProjects.slice(1);
 
-  const stats = [
-    {
-      label: "Published Projects",
-      value: projectsPage.totalElements,
-      icon: FolderKanban,
-    },
-    {
-      label: "Technical Articles",
-      value: postsPage.totalElements,
-      icon: BookOpen,
-    },
-    {
-      label: "Core Technologies",
-      value: skills.length,
-      icon: Code2,
-    },
-    {
-      label: "Career Roles",
-      value: experience.length,
-      icon: Briefcase,
-    },
-  ];
-
-  const websiteJsonLd = buildWebSiteJsonLd(publicEnv.siteUrl, ownerName, shortBio);
+  const websiteJsonLd = buildWebSiteJsonLd(
+    publicEnv.siteUrl,
+    ownerName,
+    shortBio || headline,
+  );
   const personJsonLd = profile
     ? buildPersonJsonLd(profile, socialLinks, publicEnv.siteUrl)
     : null;
@@ -112,91 +85,100 @@ async function HomeContent() {
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[var(--border-color)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_rgba(99,91,255,0.14),_transparent_55%),radial-gradient(ellipse_at_bottom_left,_rgba(34,199,214,0.12),_transparent_50%)]"
-        />
-
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-12 lg:items-center lg:px-8">
+      <section className="border-b border-[var(--border-color)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-20">
           <div className="space-y-6 lg:col-span-7">
-            <HeroReveal>
-              <div className="flex flex-wrap items-center gap-3">
-                <Badge variant={isAvailable ? "success" : "default"} className="px-3 py-1">
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      isAvailable ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
-                    }`}
-                  />
-                  {availabilityLabel}
-                </Badge>
-                {profile?.locationDisplay ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
-                    <MapPin className="h-3.5 w-3.5 text-[#22C7D6]" aria-hidden="true" />
-                    {profile.locationDisplay}
-                  </span>
-                ) : null}
-              </div>
-            </HeroReveal>
+            {availabilityLabel || profile?.locationDisplay ? (
+              <HeroReveal>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-[var(--text-secondary)]">
+                  {availabilityLabel ? (
+                    <span className="inline-flex items-center gap-2 rounded-md border border-[var(--border-color)] bg-[var(--bg-card)] px-2.5 py-1 text-[var(--text-primary)]">
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          isAvailable ? "bg-emerald-500" : "bg-slate-400"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {availabilityLabel}
+                    </span>
+                  ) : null}
+                  {profile?.locationDisplay ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {profile.locationDisplay}
+                    </span>
+                  ) : null}
+                </div>
+              </HeroReveal>
+            ) : null}
 
             <HeroReveal delay={0.05}>
-              <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-6xl">
+              <h1 className="text-4xl font-bold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
                 {ownerName}
               </h1>
-              <p className="mt-3 bg-gradient-to-r from-[#635BFF] to-[#22C7D6] bg-clip-text text-xl font-bold text-transparent sm:text-2xl">
+              <p className="mt-2.5 text-lg font-medium text-[var(--accent-primary)] sm:text-xl">
                 {headline}
               </p>
             </HeroReveal>
 
-            <HeroReveal delay={0.1}>
-              <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-                {shortBio}
-              </p>
-              {profile?.availabilityMessage ? (
-                <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">
-                  {profile.availabilityMessage}
-                </p>
-              ) : null}
-            </HeroReveal>
+            {shortBio || profile?.availabilityMessage ? (
+              <HeroReveal delay={0.1}>
+                {shortBio ? (
+                  <p className="max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
+                    {shortBio}
+                  </p>
+                ) : null}
+                {profile?.availabilityMessage ? (
+                  <p className="mt-2.5 text-sm text-[var(--text-primary)]">
+                    {profile.availabilityMessage}
+                  </p>
+                ) : null}
+              </HeroReveal>
+            ) : null}
 
             <HeroReveal delay={0.15}>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
                   href="/projects"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#635BFF] px-6 text-sm font-semibold text-white shadow-md shadow-[#635BFF]/25 transition-all hover:bg-[#5249F5]"
+                  className="group inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-all hover:bg-[var(--accent-primary-hover)] active:scale-[0.98]"
                 >
                   View Projects
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
-                <a
-                  href={buildPublicResumeUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[#635BFF]/40 hover:bg-[var(--bg-muted)]"
-                >
-                  <Download className="h-4 w-4 text-[#635BFF]" aria-hidden="true" />
-                  Download Resume
-                </a>
                 <Link
                   href="/contact"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-color)] bg-transparent px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[#22C7D6]/50 hover:bg-[#22C7D6]/10"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40 hover:bg-[var(--bg-muted)]"
                 >
-                  <Mail className="h-4 w-4 text-[#22C7D6]" aria-hidden="true" />
-                  Contact
+                  <Mail className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                  Contact Me
                 </Link>
+                {profile ? (
+                  <a
+                    href={buildPublicResumeUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)]"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    Resume
+                  </a>
+                ) : null}
               </div>
             </HeroReveal>
 
             {socialLinks.length > 0 ? (
               <HeroReveal delay={0.2}>
-                <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <div className="flex flex-wrap items-center gap-4 pt-1">
                   {socialLinks.map((link) => (
                     <a
                       key={`${link.platform}-${link.url}`}
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[#635BFF]/40 hover:text-[var(--text-primary)]"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
                     >
                       <SocialIcon platform={link.platform} className="h-3.5 w-3.5" />
                       <span>{link.label || link.platform}</span>
@@ -207,93 +189,78 @@ async function HomeContent() {
             ) : null}
           </div>
 
+          {/* Profile Portrait */}
           <HeroReveal delay={0.12} className="lg:col-span-5">
-            <div className="relative rounded-3xl border border-[var(--border-color)] bg-[var(--bg-card)] p-7 shadow-xl shadow-[#635BFF]/5">
-              <div className="flex items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#635BFF] to-[#22C7D6] text-xl font-bold text-white shadow-lg shadow-[#635BFF]/25">
-                  {getInitials(ownerName)}
+            <div className="mx-auto w-full max-w-[260px] space-y-2.5 sm:max-w-[300px] lg:mr-0 lg:ml-auto lg:max-w-[340px]">
+              <ProfilePortrait
+                fullName={ownerName}
+                headline={headline}
+                portraitMediaId={profile?.portraitMediaId}
+                portraitMode={profile?.portraitMode ?? "STOCK"}
+                priority
+              />
+              {profile?.publicEmail ? (
+                <div className="flex items-center justify-between px-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                  <span>contact</span>
+                  <a
+                    href={`mailto:${profile.publicEmail}`}
+                    className="truncate text-[var(--accent-primary)] hover:underline"
+                  >
+                    {profile.publicEmail}
+                  </a>
                 </div>
-                <div className="min-w-0">
-                  <p className="truncate text-base font-bold text-[var(--text-primary)]">
-                    {ownerName}
-                  </p>
-                  <p className="truncate text-sm text-[var(--text-secondary)]">{headline}</p>
-                  {profile?.publicEmail ? (
-                    <a
-                      href={`mailto:${profile.publicEmail}`}
-                      className="mt-1 inline-block truncate text-xs font-medium text-[#635BFF] hover:underline dark:text-[#9D97FF]"
-                    >
-                      {profile.publicEmail}
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                {stats.map((stat) => {
-                  const Icon = stat.icon;
-                  return (
-                    <div
-                      key={stat.label}
-                      className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4"
-                    >
-                      <div className="flex items-center justify-between">
-                        <Icon className="h-4 w-4 text-[#635BFF]" aria-hidden="true" />
-                      </div>
-                      <p className="mt-2 text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                        {stat.value}
-                      </p>
-                      <p className="text-xs text-[var(--text-secondary)]">{stat.label}</p>
-                    </div>
-                  );
-                })}
-              </div>
+              ) : null}
             </div>
           </HeroReveal>
         </div>
       </section>
 
-      {/* About & Skills Section */}
+      {/* 01 / About & Stack */}
       <section id="about" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <FadeIn>
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <Badge variant="accent">About & Capabilities</Badge>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                Engineering Background & Stack
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+                01 / About
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                Background &amp; Technical Stack
               </h2>
+              <Link
+                href="/about"
+                className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
+              >
+                Full biography &amp; education
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
             </div>
-            <Link
-              href="/about"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#635BFF] hover:underline dark:text-[#9D97FF]"
-            >
-              Full biography & education
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+
+            <div className="space-y-8 lg:col-span-8">
+              {profile?.longBio ? (
+                <p className="max-w-[65ch] text-base leading-relaxed text-[var(--text-secondary)]">
+                  {profile.longBio.length > 420
+                    ? `${profile.longBio.slice(0, 420).trim()}...`
+                    : profile.longBio}
+                </p>
+              ) : null}
+
+              {skills.length > 0 ? (
+                <SkillBadgeGrid skills={skills} />
+              ) : (
+                <EmptyState
+                  title="Skills not yet configured"
+                  description="Technical skills grouped by category will appear here once added in the admin dashboard."
+                />
+              )}
+            </div>
           </div>
-
-          {profile?.longBio ? (
-            <p className="mt-4 max-w-3xl text-base leading-relaxed text-[var(--text-secondary)]">
-              {profile.longBio.length > 360
-                ? `${profile.longBio.slice(0, 360).trim()}...`
-                : profile.longBio}
-            </p>
-          ) : null}
-        </FadeIn>
-
-        <FadeIn delay={0.08} className="mt-10">
-          {skills.length > 0 ? (
-            <SkillBadgeGrid skills={skills} />
-          ) : (
-            <EmptyState
-              title="Skills not yet configured"
-              description="Technical skills grouped by category will appear here once added in the admin dashboard."
-            />
-          )}
         </FadeIn>
       </section>
 
-      {/* Featured Projects Section */}
+      {/* 02 / Selected Work */}
       <section
         id="projects"
         className="border-y border-[var(--border-color)] bg-[var(--bg-card)]/40"
@@ -302,31 +269,38 @@ async function HomeContent() {
           <FadeIn>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <Badge variant="cyan">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  Selected Work
-                </Badge>
-                <h2 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                  Featured Projects
+                <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+                  02 / Selected Work
+                </p>
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Engineering Projects
                 </h2>
               </div>
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#635BFF] hover:underline dark:text-[#9D97FF]"
+                className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
               >
-                Explore all projects ({projectsPage.totalElements})
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                All projects ({projectsPage.totalElements})
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </FadeIn>
 
-          <FadeIn delay={0.08} className="mt-10">
-            {displayedProjects.length > 0 ? (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {displayedProjects.map((project) => (
-                  <ProjectCard key={project.slug} project={project} />
-                ))}
-              </div>
+          <FadeIn delay={0.08} className="mt-10 space-y-6">
+            {leadProject ? (
+              <>
+                <ProjectCard project={leadProject} variant="featured" />
+                {secondaryProjects.length > 0 ? (
+                  <div className="grid gap-6 md:grid-cols-2">
+                    {secondaryProjects.map((project) => (
+                      <ProjectCard key={project.slug} project={project} />
+                    ))}
+                  </div>
+                ) : null}
+              </>
             ) : (
               <EmptyState
                 title="No published projects yet"
@@ -337,27 +311,32 @@ async function HomeContent() {
         </div>
       </section>
 
-      {/* Experience Section */}
+      {/* 03 / Experience */}
       <section id="experience" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <FadeIn>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <Badge variant="accent">Career Timeline</Badge>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                Professional Experience
+              <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+                03 / Experience
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                Career History
               </h2>
             </div>
             <Link
               href="/about#education"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#635BFF] hover:underline dark:text-[#9D97FF]"
+              className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
             >
-              View education
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              Education &amp; credentials
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </Link>
           </div>
         </FadeIn>
 
-        <FadeIn delay={0.08} className="mt-10">
+        <div className="mt-8">
           {experience.length > 0 ? (
             <ExperienceTimeline items={experience} />
           ) : (
@@ -366,10 +345,10 @@ async function HomeContent() {
               description="Professional roles and achievements will appear here once added in the admin dashboard."
             />
           )}
-        </FadeIn>
+        </div>
       </section>
 
-      {/* Blog Section */}
+      {/* 04 / Writing */}
       <section
         id="blog"
         className="border-t border-[var(--border-color)] bg-[var(--bg-card)]/40"
@@ -378,26 +357,31 @@ async function HomeContent() {
           <FadeIn>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <Badge variant="cyan">Writing & Notes</Badge>
-                <h2 className="mt-3 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                  Latest Articles
+                <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+                  04 / Writing
+                </p>
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Technical Articles &amp; Notes
                 </h2>
               </div>
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#635BFF] hover:underline dark:text-[#9D97FF]"
+                className="group inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-primary)] hover:underline"
               >
-                Read all articles ({postsPage.totalElements})
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                All articles ({postsPage.totalElements})
+                <ArrowRight
+                  className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </FadeIn>
 
-          <FadeIn delay={0.08} className="mt-10">
+          <FadeIn delay={0.08} className="mt-8">
             {postsPage.content.length > 0 ? (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-5 py-2 sm:px-7">
                 {postsPage.content.map((post) => (
-                  <BlogCard key={post.slug} post={post} />
+                  <BlogCard key={post.slug} post={post} variant="row" />
                 ))}
               </div>
             ) : (
@@ -411,23 +395,25 @@ async function HomeContent() {
       </section>
 
       {/* Contact CTA Section */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <FadeIn>
-          <div className="relative overflow-hidden rounded-3xl border border-[#635BFF]/25 bg-gradient-to-br from-[#635BFF]/10 via-[var(--bg-card)] to-[#22C7D6]/10 p-8 sm:p-12">
-            <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-              <div className="max-w-2xl space-y-3">
-                <Badge variant="accent">Let&apos;s Work Together</Badge>
-                <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                  Have a role, architecture challenge, or product idea?
+      <section className="border-t border-[var(--border-color)]">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+          <FadeIn>
+            <div className="flex flex-col justify-between gap-8 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-7 sm:p-10 lg:flex-row lg:items-center">
+              <div className="max-w-xl space-y-2.5">
+                <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+                  05 / Contact
+                </p>
+                <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Let&apos;s build something reliable.
                 </h2>
-                <p className="text-base text-[var(--text-secondary)]">
-                  Reach out directly through the inquiry form or connect via email and social channels.
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                  Open to engineering roles, architecture discussions, and technical collaborations.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#635BFF] px-6 text-sm font-semibold text-white shadow-md shadow-[#635BFF]/25 transition-colors hover:bg-[#5249F5]"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 text-sm font-medium text-white transition-all hover:bg-[var(--accent-primary-hover)] active:scale-[0.98]"
                 >
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   Send an Inquiry
@@ -435,15 +421,15 @@ async function HomeContent() {
                 {profile?.publicEmail ? (
                   <a
                     href={`mailto:${profile.publicEmail}`}
-                    className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[#635BFF]/40"
+                    className="inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-secondary)]/40"
                   >
                     {profile.publicEmail}
                   </a>
                 ) : null}
               </div>
             </div>
-          </div>
-        </FadeIn>
+          </FadeIn>
+        </div>
       </section>
     </>
   );
@@ -455,8 +441,7 @@ export default function HomePage() {
       fallback={
         <div className="mx-auto max-w-6xl space-y-8 px-4 py-16 sm:px-6 lg:px-8">
           <Skeleton className="h-64 w-full" />
-          <div className="grid gap-6 md:grid-cols-3">
-            <Skeleton className="h-64" />
+          <div className="grid gap-6 md:grid-cols-2">
             <Skeleton className="h-64" />
             <Skeleton className="h-64" />
           </div>

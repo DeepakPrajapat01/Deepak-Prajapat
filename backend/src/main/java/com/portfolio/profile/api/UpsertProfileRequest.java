@@ -1,8 +1,10 @@
 package com.portfolio.profile.api;
 
+import com.portfolio.profile.domain.PortraitMode;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.UUID;
 
 /**
  * Request DTO for creating or updating the single-owner portfolio profile.
@@ -36,7 +38,33 @@ public record UpsertProfileRequest(
 
 		@Email(message = "Public email must be valid")
 		@Size(max = 255, message = "Public email must not exceed 255 characters")
-		String publicEmail) {
+		String publicEmail,
+
+		UUID portraitMediaId,
+
+		PortraitMode portraitMode) {
+
+	public UpsertProfileRequest(
+			String fullName,
+			String headline,
+			String shortBio,
+			String longBio,
+			String locationDisplay,
+			String availabilityStatus,
+			String availabilityMessage,
+			String publicEmail) {
+		this(
+				fullName,
+				headline,
+				shortBio,
+				longBio,
+				locationDisplay,
+				availabilityStatus,
+				availabilityMessage,
+				publicEmail,
+				null,
+				null);
+	}
 
 	public UpsertProfileRequest {
 		fullName = trimToNull(fullName);

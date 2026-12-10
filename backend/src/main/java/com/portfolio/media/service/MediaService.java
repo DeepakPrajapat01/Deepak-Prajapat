@@ -12,6 +12,8 @@ import com.portfolio.media.domain.MediaPurpose;
 import com.portfolio.media.domain.MediaUploadStatus;
 import com.portfolio.media.domain.MediaVisibility;
 import com.portfolio.media.storage.ObjectStorageService;
+import com.portfolio.profile.domain.Profile;
+import com.portfolio.profile.domain.ProfileRepository;
 import com.portfolio.projects.domain.Project;
 import com.portfolio.projects.domain.ProjectRepository;
 import com.portfolio.resume.domain.ResumeAsset;
@@ -55,6 +57,7 @@ public class MediaService {
 	private final ProjectRepository projectRepository;
 	private final BlogPostRepository blogPostRepository;
 	private final ResumeAssetRepository resumeAssetRepository;
+	private final ProfileRepository profileRepository;
 	private final TransactionTemplate requiresNewTransactionTemplate;
 	private final TransactionTemplate notSupportedTransactionTemplate;
 
@@ -65,6 +68,7 @@ public class MediaService {
 			ProjectRepository projectRepository,
 			BlogPostRepository blogPostRepository,
 			ResumeAssetRepository resumeAssetRepository,
+			ProfileRepository profileRepository,
 			PlatformTransactionManager transactionManager) {
 		this.mediaAssetRepository = mediaAssetRepository;
 		this.objectStorageService = objectStorageService;
@@ -72,6 +76,7 @@ public class MediaService {
 		this.projectRepository = projectRepository;
 		this.blogPostRepository = blogPostRepository;
 		this.resumeAssetRepository = resumeAssetRepository;
+		this.profileRepository = profileRepository;
 		this.requiresNewTransactionTemplate = new TransactionTemplate(transactionManager);
 		this.requiresNewTransactionTemplate.setPropagationBehavior(
 				TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -284,6 +289,14 @@ public class MediaService {
 					resume.getId(),
 					resume.getVersionLabel() != null ? resume.getVersionLabel() : "Resume",
 					resume.isCurrentPublic() ? "CURRENT_PUBLIC" : "PRIVATE"));
+		}
+
+		for (Profile profile : profileRepository.findAllByPortraitMediaId(mediaId)) {
+			references.add(new MediaUsageReference(
+					"PROFILE_PORTRAIT",
+					profile.getId(),
+					profile.getFullName(),
+					profile.getPortraitMode().name()));
 		}
 
 		return new MediaUsageResponse(!references.isEmpty(), List.copyOf(references));

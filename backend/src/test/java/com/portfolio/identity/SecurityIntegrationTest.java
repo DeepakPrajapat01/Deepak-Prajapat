@@ -185,21 +185,33 @@ class SecurityIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(content().string("admin-post-pong"));
 
-		// Logout invalidates session and expires cookie
-		mockMvc.perform(post(ApiConstants.API_V1_BASE_PATH + "/auth/logout")
+		// Logout invalidates session and expires session & CSRF cookies
+		MvcResult logoutResult = mockMvc.perform(post(ApiConstants.API_V1_BASE_PATH + "/auth/logout")
 						.session(authenticatedSession)
 						.cookie(xsrf)
 						.header("X-XSRF-TOKEN", xsrf.getValue()))
 				.andExpect(status().isNoContent())
-				.andExpect(header().string("Set-Cookie", containsString("PORTFOLIO_SESSION=")))
-				.andExpect(header().string("Set-Cookie", containsString("HttpOnly")))
-				.andExpect(header().string("Set-Cookie", containsString("SameSite=Lax")))
-				.andExpect(header().string("Set-Cookie", containsString("Max-Age=0")));
+				.andExpect(header().stringValues("Set-Cookie", org.hamcrest.Matchers.hasItem(containsString("PORTFOLIO_SESSION="))))
+				.andExpect(header().stringValues("Set-Cookie", org.hamcrest.Matchers.hasItem(containsString("HttpOnly"))))
+				.andExpect(header().stringValues("Set-Cookie", org.hamcrest.Matchers.hasItem(containsString("SameSite=Lax"))))
+				.andExpect(header().stringValues("Set-Cookie", org.hamcrest.Matchers.hasItem(containsString("Max-Age=0"))))
+				.andExpect(header().stringValues("Set-Cookie", org.hamcrest.Matchers.hasItem(containsString("XSRF-TOKEN="))))
+				.andReturn();
+
+		Cookie clearedSessionCookie = logoutResult.getResponse().getCookie("PORTFOLIO_SESSION");
+		assertThat(clearedSessionCookie).isNotNull();
+		assertThat(clearedSessionCookie.getMaxAge()).isZero();
+		Cookie clearedCsrfCookie = logoutResult.getResponse().getCookie("XSRF-TOKEN");
+		assertThat(clearedCsrfCookie).isNotNull();
+		assertThat(clearedCsrfCookie.getMaxAge()).isZero();
 
 		assertThat(authenticatedSession.isInvalid()).isTrue();
 
-		// Reusing invalidated session must fail with 401
+		// Reusing invalidated session must fail with 401 on both /auth/me and protected /admin/** routes
 		mockMvc.perform(get(ApiConstants.API_V1_BASE_PATH + "/auth/me").session(authenticatedSession))
+				.andExpect(status().isUnauthorized());
+
+		mockMvc.perform(get(ApiConstants.API_V1_BASE_PATH + "/admin/ping").session(authenticatedSession))
 				.andExpect(status().isUnauthorized());
 	}
 

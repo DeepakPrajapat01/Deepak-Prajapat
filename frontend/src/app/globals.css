@@ -3,29 +3,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-primary: #F7F8FC;
+  --bg-primary: #FAFAFB;
   --bg-card: #FFFFFF;
   --bg-elevated: #FFFFFF;
-  --bg-muted: #EEF0F7;
-  --text-primary: #151A2D;
-  --text-secondary: #687087;
-  --accent-primary: #635BFF;
-  --accent-primary-hover: #5249F5;
-  --accent-secondary: #22C7D6;
-  --border-color: #E6E8F0;
+  --bg-muted: #F2F3F7;
+  --text-primary: #111318;
+  --text-secondary: #5A6072;
+  --accent-primary: #4F46E5;
+  --accent-primary-hover: #4338CA;
+  --accent-secondary: #0D9488;
+  --border-color: #E4E6EC;
 }
 
 .dark {
-  --bg-primary: #101525;
-  --bg-card: #161C30;
-  --bg-elevated: #1C243D;
-  --bg-muted: #1E2742;
-  --text-primary: #F1F4FA;
-  --text-secondary: #9AA3BC;
-  --accent-primary: #746DFF;
-  --accent-primary-hover: #635BFF;
-  --accent-secondary: #22C7D6;
-  --border-color: #252E4A;
+  --bg-primary: #0B0D12;
+  --bg-card: #121620;
+  --bg-elevated: #171C28;
+  --bg-muted: #1A202E;
+  --text-primary: #F2F4F8;
+  --text-secondary: #8E96AA;
+  --accent-primary: #6366F1;
+  --accent-primary-hover: #818CF8;
+  --accent-secondary: #2DD4BF;
+  --border-color: #1F2636;
 }
 
 @theme inline {

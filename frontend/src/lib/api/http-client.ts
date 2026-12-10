@@ -1,4 +1,4 @@
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "../env";
 
 export class ApiError extends Error {
   status: number;
@@ -28,6 +28,11 @@ export function getCookieValue(name: string): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+export function clearCookieValue(name: string): void {
+  if (typeof document === "undefined") return;
+  document.cookie = `${encodeURIComponent(name)}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
 export async function ensureCsrfToken(): Promise<string | null> {
   const existing = getCookieValue("XSRF-TOKEN");
   if (existing) {
@@ -36,6 +41,7 @@ export async function ensureCsrfToken(): Promise<string | null> {
   await fetch(`${publicEnv.apiBaseUrl}/auth/csrf`, {
     method: "GET",
     credentials: "include",
+    cache: "no-store",
   });
   return getCookieValue("XSRF-TOKEN");
 }
@@ -125,6 +131,7 @@ export async function apiRequest<T>(
   const response = await fetch(`${publicEnv.apiBaseUrl}${path}`, {
     method,
     credentials: "include",
+    cache: "no-store",
     headers,
     body: bodyInit,
   });

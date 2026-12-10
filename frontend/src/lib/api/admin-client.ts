@@ -1,4 +1,4 @@
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "../env";
 import type {
   AdminBlogCategoryResponse,
   AdminBlogPostResponse,
@@ -36,8 +36,8 @@ import type {
   UpsertProjectRequest,
   UpsertSkillRequest,
   UpsertSocialLinkRequest,
-} from "@/types";
-import { apiRequest, ensureCsrfToken } from "./http-client";
+} from "../../types";
+import { apiRequest, clearCookieValue, ensureCsrfToken } from "./http-client";
 
 /* ===========================
    Auth
@@ -60,7 +60,11 @@ export async function getAuthMe(): Promise<AuthUserResponse> {
 }
 
 export async function logoutAdmin(): Promise<void> {
-  return apiRequest<void>("/auth/logout", { method: "POST" });
+  try {
+    await apiRequest<void>("/auth/logout", { method: "POST" });
+  } finally {
+    clearCookieValue("XSRF-TOKEN");
+  }
 }
 
 /* ===========================

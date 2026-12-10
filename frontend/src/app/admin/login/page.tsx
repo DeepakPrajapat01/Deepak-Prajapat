@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck, Terminal } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -40,8 +40,22 @@ export default function AdminLoginPage() {
       }
     }
     void init();
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setEmail("");
+        setPassword("");
+        setShowPassword(false);
+        setErrorMessage(null);
+        setFieldErrors({});
+        void init();
+      }
+    };
+
+    window.addEventListener("pageshow", handlePageShow);
     return () => {
       active = false;
+      window.removeEventListener("pageshow", handlePageShow);
     };
   }, [router]);
 
@@ -65,6 +79,9 @@ export default function AdminLoginPage() {
     setSubmitting(true);
     try {
       await loginAdmin({ email: email.trim(), password });
+      setEmail("");
+      setPassword("");
+      setShowPassword(false);
       toast({
         title: "Welcome back",
         description: "Signed in to portfolio admin dashboard.",
@@ -93,15 +110,10 @@ export default function AdminLoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-[var(--bg-primary)] px-4 py-12">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_rgba(99,91,255,0.14),_transparent_55%)]"
-      />
-
       <div className="absolute top-4 right-4 left-4 flex items-center justify-between sm:top-6 sm:right-8 sm:left-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Portfolio
@@ -109,12 +121,12 @@ export default function AdminLoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-md rounded-3xl border border-[var(--border-color)] bg-[var(--bg-card)] p-8 shadow-xl shadow-[#635BFF]/5">
+      <div className="w-full max-w-md rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#635BFF] to-[#22C7D6] text-white shadow-md shadow-[#635BFF]/25">
-            <Terminal className="h-6 w-6" aria-hidden="true" />
+          <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] font-mono text-sm font-semibold text-[var(--accent-primary)]">
+            ~/
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
             Admin Sign In
           </h1>
           <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
@@ -139,9 +151,10 @@ export default function AdminLoginPage() {
 
             <Input
               id="admin-email"
+              name="email"
               label="Email Address"
               type="email"
-              autoComplete="username"
+              autoComplete="email"
               required
               placeholder="admin@example.com"
               value={email}
@@ -159,6 +172,7 @@ export default function AdminLoginPage() {
               <div className="relative">
                 <input
                   id="admin-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                   required
@@ -198,7 +212,7 @@ export default function AdminLoginPage() {
             </Button>
 
             <div className="flex items-center justify-center gap-2 pt-2 text-xs text-[var(--text-secondary)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#22C7D6]" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-secondary)]" aria-hidden="true" />
               <span>Protected by HTTP-only session &amp; CSRF verification</span>
             </div>
           </form>

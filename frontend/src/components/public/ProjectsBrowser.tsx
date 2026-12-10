@@ -46,7 +46,7 @@ export function ProjectsBrowser({ projects }: { projects: PublicProject[] }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]"
@@ -58,17 +58,17 @@ export function ProjectsBrowser({ projects }: { projects: PublicProject[] }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search projects by title, summary, or stack..."
             aria-label="Search projects"
-            className="w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] py-2 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[#635BFF] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] py-2 pr-4 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:border-[var(--accent-primary)] focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {technologies.length > 0 ? (
             <select
               aria-label="Filter by technology"
               value={selectedTech}
               onChange={(e) => setSelectedTech(e.target.value)}
-              className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[#635BFF] focus:outline-none"
+              className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
               <option value="ALL">All Technologies</option>
               {technologies.map((tech) => (
@@ -79,12 +79,12 @@ export function ProjectsBrowser({ projects }: { projects: PublicProject[] }) {
             </select>
           ) : null}
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)]">
             <input
               type="checkbox"
               checked={featuredOnly}
               onChange={(e) => setFeaturedOnly(e.target.checked)}
-              className="h-4 w-4 accent-[#635BFF]"
+              className="h-4 w-4 accent-[var(--accent-primary)]"
             />
             Featured only
           </label>

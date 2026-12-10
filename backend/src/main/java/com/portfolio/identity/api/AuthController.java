@@ -85,6 +85,15 @@ public class AuthController {
 				.build();
 		httpResponse.addHeader(HttpHeaders.SET_COOKIE, expiredCookie.toString());
 
+		ResponseCookie expiredCsrfCookie = ResponseCookie.from("XSRF-TOKEN", "")
+				.httpOnly(false)
+				.secure(sessionCookieSecure)
+				.sameSite("Lax")
+				.path("/")
+				.maxAge(0)
+				.build();
+		httpResponse.addHeader(HttpHeaders.SET_COOKIE, expiredCsrfCookie.toString());
+
 		return ResponseEntity.noContent().build();
 	}
 }

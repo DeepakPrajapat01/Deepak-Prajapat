@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsc --outDir .next-test --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck tests/seo.test.ts && node --test .next-test/tests/seo.test.js"
+    "test": "tsc --outDir .next-test --module commonjs --moduleResolution node --target es2022 --esModuleInterop --skipLibCheck tests/seo.test.ts tests/auth.test.ts && node --test .next-test/tests/seo.test.js .next-test/tests/auth.test.js"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",

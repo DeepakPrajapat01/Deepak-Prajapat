@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BlogBrowser } from "@/components/public/BlogBrowser";
-import { Badge } from "@/components/ui/Badge";
 import { Skeleton } from "@/components/ui/Feedback";
 import {
   getPublicBlogCategories,
@@ -33,13 +32,15 @@ async function BlogListContent() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <div className="max-w-2xl space-y-3">
-        <Badge variant="cyan">Engineering Journal</Badge>
-        <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)]">
+      <div className="max-w-2xl space-y-2.5">
+        <p className="font-mono text-xs font-medium tracking-wider text-[var(--accent-primary)] uppercase">
+          Writing
+        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
           Technical Articles
         </h1>
         <p className="text-base text-[var(--text-secondary)]">
-          Deep dives into Java, Spring Boot, PostgreSQL, Next.js, and software architecture.
+          Engineering notes on backend architecture, distributed systems, and web applications.
         </p>
       </div>
 

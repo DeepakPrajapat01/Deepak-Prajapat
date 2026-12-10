@@ -12,11 +12,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#635BFF] text-white shadow-sm shadow-[#635BFF]/20 hover:bg-[#5249F5] disabled:opacity-60",
+    "bg-[var(--accent-primary)] text-white shadow-xs hover:bg-[var(--accent-primary-hover)] disabled:opacity-60",
   secondary:
-    "bg-[#22C7D6]/15 text-[#0E7C86] dark:text-[#22C7D6] border border-[#22C7D6]/30 hover:bg-[#22C7D6]/25 disabled:opacity-60",
+    "bg-[var(--bg-muted)] text-[var(--text-primary)] border border-[var(--border-color)] hover:border-[var(--text-secondary)]/35 hover:bg-[var(--bg-card)] disabled:opacity-60",
   outline:
-    "border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--bg-muted)] disabled:opacity-60",
+    "border border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--text-secondary)]/40 hover:bg-[var(--bg-muted)] disabled:opacity-60",
   ghost:
     "text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] disabled:opacity-60",
   danger:
@@ -25,8 +25,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "h-8 px-3 text-xs rounded-lg gap-1.5",
-  md: "h-10 px-4 text-sm rounded-xl gap-2",
-  lg: "h-11 px-6 text-sm rounded-xl gap-2",
+  md: "h-9 px-4 text-sm rounded-lg gap-2",
+  lg: "h-11 px-5 text-sm rounded-lg gap-2",
 };
 
 export function Button({
@@ -43,7 +43,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center font-medium transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:active:scale-100 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}

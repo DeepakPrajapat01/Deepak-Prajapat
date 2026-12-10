@@ -107,7 +107,7 @@ export function MediaPickerModal({
           <div className="text-xs text-[var(--text-secondary)]">
             Uploaded images are stored in S3/MinIO as <strong>PUBLIC</strong> assets.
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#635BFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#5249F5]">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--accent-primary-hover)]">
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{uploading ? "Uploading..." : "Upload New Image"}</span>
             <input
@@ -148,8 +148,8 @@ export function MediaPickerModal({
                   }}
                   className={`group relative overflow-hidden rounded-xl border text-left transition-all ${
                     isSelected
-                      ? "border-[#635BFF] ring-2 ring-[#635BFF]/30"
-                      : "border-[var(--border-color)] hover:border-[#635BFF]/50"
+                      ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/25"
+                      : "border-[var(--border-color)] hover:border-[var(--accent-primary)]/50"
                   }`}
                 >
                   <div className="aspect-video w-full overflow-hidden bg-[var(--bg-muted)]">
@@ -169,7 +169,7 @@ export function MediaPickerModal({
                     </p>
                   </div>
                   {isSelected ? (
-                    <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#635BFF] text-white shadow">
+                    <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-primary)] text-white shadow">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   ) : null}

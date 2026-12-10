@@ -9,7 +9,7 @@ interface FieldWrapperProps {
 }
 
 const baseFieldClass =
-  "w-full rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 transition-colors focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20 disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 transition-colors focus:border-[var(--accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/15 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function FieldLabel({
   label,
@@ -23,7 +23,7 @@ export function FieldLabel({
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-1.5 block text-xs font-semibold tracking-wide text-[var(--text-primary)] uppercase"
+      className="mb-1.5 block text-xs font-medium tracking-wide text-[var(--text-secondary)] uppercase"
     >
       {label}
       {required ? <span className="ml-1 text-rose-500">*</span> : null}
@@ -48,7 +48,7 @@ export function Input({
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`${baseFieldClass} ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20" : ""} ${className}`}
+        className={`${baseFieldClass} ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/15" : ""} ${className}`}
         {...props}
       />
       {error ? (
@@ -81,7 +81,7 @@ export function Textarea({
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`${baseFieldClass} min-h-[110px] resize-y ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20" : ""} ${className}`}
+        className={`${baseFieldClass} min-h-[110px] resize-y ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/15" : ""} ${className}`}
         {...props}
       />
       {error ? (
@@ -115,7 +115,7 @@ export function Select({
         required={required}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
-        className={`${baseFieldClass} ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/20" : ""} ${className}`}
+        className={`${baseFieldClass} ${error ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/15" : ""} ${className}`}
         {...props}
       >
         {children}

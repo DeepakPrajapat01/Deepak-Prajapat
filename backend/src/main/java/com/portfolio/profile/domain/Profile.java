@@ -2,6 +2,8 @@ package com.portfolio.profile.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -45,6 +47,13 @@ public class Profile {
 	@Column(name = "public_email", length = 255)
 	private String publicEmail;
 
+	@Column(name = "portrait_media_id")
+	private UUID portraitMediaId;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "portrait_mode", nullable = false, length = 20)
+	private PortraitMode portraitMode = PortraitMode.STOCK;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -64,6 +73,32 @@ public class Profile {
 			String availabilityStatus,
 			String availabilityMessage,
 			String publicEmail) {
+		this(
+				id,
+				fullName,
+				headline,
+				shortBio,
+				longBio,
+				locationDisplay,
+				availabilityStatus,
+				availabilityMessage,
+				publicEmail,
+				null,
+				PortraitMode.STOCK);
+	}
+
+	public Profile(
+			UUID id,
+			String fullName,
+			String headline,
+			String shortBio,
+			String longBio,
+			String locationDisplay,
+			String availabilityStatus,
+			String availabilityMessage,
+			String publicEmail,
+			UUID portraitMediaId,
+			PortraitMode portraitMode) {
 		this.id = id;
 		updateDetails(
 				fullName,
@@ -73,7 +108,9 @@ public class Profile {
 				locationDisplay,
 				availabilityStatus,
 				availabilityMessage,
-				publicEmail);
+				publicEmail,
+				portraitMediaId,
+				portraitMode);
 	}
 
 	public void updateDetails(
@@ -85,6 +122,30 @@ public class Profile {
 			String availabilityStatus,
 			String availabilityMessage,
 			String publicEmail) {
+		updateDetails(
+				fullName,
+				headline,
+				shortBio,
+				longBio,
+				locationDisplay,
+				availabilityStatus,
+				availabilityMessage,
+				publicEmail,
+				this.portraitMediaId,
+				this.portraitMode);
+	}
+
+	public void updateDetails(
+			String fullName,
+			String headline,
+			String shortBio,
+			String longBio,
+			String locationDisplay,
+			String availabilityStatus,
+			String availabilityMessage,
+			String publicEmail,
+			UUID portraitMediaId,
+			PortraitMode portraitMode) {
 		this.fullName = fullName;
 		this.headline = headline;
 		this.shortBio = shortBio;
@@ -93,6 +154,8 @@ public class Profile {
 		this.availabilityStatus = availabilityStatus;
 		this.availabilityMessage = availabilityMessage;
 		this.publicEmail = publicEmail;
+		this.portraitMediaId = portraitMediaId;
+		this.portraitMode = portraitMode != null ? portraitMode : PortraitMode.STOCK;
 	}
 
 	@PrePersist
@@ -100,6 +163,9 @@ public class Profile {
 		Instant now = Instant.now();
 		if (this.id == null) {
 			this.id = UUID.randomUUID();
+		}
+		if (this.portraitMode == null) {
+			this.portraitMode = PortraitMode.STOCK;
 		}
 		this.createdAt = now;
 		this.updatedAt = now;
@@ -144,6 +210,14 @@ public class Profile {
 
 	public String getPublicEmail() {
 		return publicEmail;
+	}
+
+	public UUID getPortraitMediaId() {
+		return portraitMediaId;
+	}
+
+	public PortraitMode getPortraitMode() {
+		return portraitMode;
 	}
 
 	public Instant getCreatedAt() {

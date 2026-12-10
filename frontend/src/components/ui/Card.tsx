@@ -7,7 +7,7 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-xs transition-colors ${className}`}
+      className={`rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] transition-colors ${className}`}
       {...props}
     >
       {children}
@@ -21,7 +21,7 @@ export function CardHeader({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`border-b border-[var(--border-color)] px-6 py-4 ${className}`} {...props}>
+    <div className={`border-b border-[var(--border-color)] px-5 py-4 ${className}`} {...props}>
       {children}
     </div>
   );
@@ -33,7 +33,7 @@ export function CardContent({
   ...props
 }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={`p-6 ${className}`} {...props}>
+    <div className={`p-5 ${className}`} {...props}>
       {children}
     </div>
   );

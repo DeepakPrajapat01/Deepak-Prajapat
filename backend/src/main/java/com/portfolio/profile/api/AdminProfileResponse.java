@@ -1,5 +1,6 @@
 package com.portfolio.profile.api;
 
+import com.portfolio.profile.domain.PortraitMode;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -16,6 +17,8 @@ public record AdminProfileResponse(
 		String availabilityStatus,
 		String availabilityMessage,
 		String publicEmail,
+		UUID portraitMediaId,
+		PortraitMode portraitMode,
 		Instant createdAt,
 		Instant updatedAt) {
 }
