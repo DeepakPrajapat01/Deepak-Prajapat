@@ -25,6 +25,10 @@ public class PostgresTestContainerInitializer
 
 	@Override
 	public void initialize(ConfigurableApplicationContext applicationContext) {
+		if (Boolean.parseBoolean(
+				applicationContext.getEnvironment().getProperty("portfolio.test.disable-container-initializer", "false"))) {
+			return;
+		}
 		TestPropertyValues.of(
 						"spring.datasource.url=" + POSTGRES.getJdbcUrl(),
 						"spring.datasource.username=" + POSTGRES.getUsername(),

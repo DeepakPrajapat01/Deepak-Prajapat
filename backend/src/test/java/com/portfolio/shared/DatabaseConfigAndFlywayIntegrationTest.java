@@ -12,11 +12,30 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.MutablePropertySources;
+import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 class DatabaseConfigAndFlywayIntegrationTest {
+
+	private static SpringApplicationBuilder isolatedProdBuilder() {
+		StandardEnvironment env = new StandardEnvironment() {
+			@Override
+			protected void customizePropertySources(MutablePropertySources propertySources) {
+				super.customizePropertySources(propertySources);
+				// Prevent host/CI OS environment variables (e.g. GitHub Actions job env)
+				// from overriding the isolated prod-profile test cases.
+				propertySources.remove(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME);
+			}
+		};
+		return new SpringApplicationBuilder(PortfolioBackendApplication.class)
+				.environment(env)
+				.web(WebApplicationType.NONE)
+				.profiles("prod")
+				.properties("portfolio.test.disable-container-initializer=true");
+	}
 
 	@Test
 	void prodProfileStartsCleanlyWithValidEnvVarsPersistsAcrossRestartsAndRejectsInvalidOrMissingConfig()
@@ -31,9 +50,7 @@ class DatabaseConfigAndFlywayIntegrationTest {
 			String port = String.valueOf(postgres.getMappedPort(5432));
 
 			// 1. Clean PostgreSQL 16 initialization + Flyway migrations in prod profile (no .env)
-			try (ConfigurableApplicationContext firstRun = new SpringApplicationBuilder(PortfolioBackendApplication.class)
-					.web(WebApplicationType.NONE)
-					.profiles("prod")
+			try (ConfigurableApplicationContext firstRun = isolatedProdBuilder()
 					.properties(
 							"DB_HOST=" + host,
 							"DB_PORT=" + port,
@@ -61,9 +78,7 @@ class DatabaseConfigAndFlywayIntegrationTest {
 			}
 
 			// 2. Existing database persistence across application restart
-			try (ConfigurableApplicationContext secondRun = new SpringApplicationBuilder(PortfolioBackendApplication.class)
-					.web(WebApplicationType.NONE)
-					.profiles("prod")
+			try (ConfigurableApplicationContext secondRun = isolatedProdBuilder()
 					.properties(
 							"DB_HOST=" + host,
 							"DB_PORT=" + port,
@@ -87,9 +102,7 @@ class DatabaseConfigAndFlywayIntegrationTest {
 			}
 
 			// 3. Invalid database credentials fail startup cleanly
-			assertThatThrownBy(() -> new SpringApplicationBuilder(PortfolioBackendApplication.class)
-					.web(WebApplicationType.NONE)
-					.profiles("prod")
+			assertThatThrownBy(() -> isolatedProdBuilder()
 					.properties(
 							"DB_HOST=" + host,
 							"DB_PORT=" + port,
@@ -97,16 +110,21 @@ class DatabaseConfigAndFlywayIntegrationTest {
 							"DB_USERNAME=portfolio_user",
 							"DB_PASSWORD=wrong_password_value",
 							"DB_SSL_MODE=disable",
+							"S3_ENDPOINT=http://localhost:9000",
+							"S3_ACCESS_KEY=prod_test_key",
+							"S3_SECRET_KEY=prod_test_secret",
 							"spring.config.location=classpath:/")
 					.run())
 					.isInstanceOf(Exception.class);
 		}
 
 		// 4. Missing required database environment variables in prod profile fails fast
-		assertThatThrownBy(() -> new SpringApplicationBuilder(PortfolioBackendApplication.class)
-				.web(WebApplicationType.NONE)
-				.profiles("prod")
-				.properties("spring.config.location=classpath:/")
+		assertThatThrownBy(() -> isolatedProdBuilder()
+				.properties(
+						"S3_ENDPOINT=http://localhost:9000",
+						"S3_ACCESS_KEY=prod_test_key",
+						"S3_SECRET_KEY=prod_test_secret",
+						"spring.config.location=classpath:/")
 				.run())
 				.isInstanceOf(Exception.class);
 	}
