@@ -83,13 +83,34 @@ docker build `
 ### Backend Variables (Runtime)
 - `SPRING_PROFILES_ACTIVE=prod` (must **not** be `local` in staging/production so `application-local.yml` dev defaults are not active)
 - `SERVER_PORT=8080`, `SHUTDOWN_TIMEOUT=20s`
-- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSL_MODE=require`
+- `DB_POOL_MAX_SIZE=10`, `DB_POOL_MIN_IDLE=0`, `DB_POOL_MAX_LIFETIME=240000`, `DB_POOL_CONNECTION_TIMEOUT=30000`
 - `SESSION_TIMEOUT=30m`, `SESSION_COOKIE_SECURE=true`
 - `CORS_ALLOWED_ORIGINS=https://example.com` (comma-separated exact origins for `/api/v1/**`)
 - `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD` (min 12 chars, required only on initial empty-DB bootstrap; remove or rotate after first bootstrap if desired), `ADMIN_BOOTSTRAP_DISPLAY_NAME`
 - `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_PATH_STYLE_ACCESS`, `S3_PUBLIC_BASE_URL`
 - `LOGIN_RATE_LIMIT_MAX_ATTEMPTS=5`, `LOGIN_RATE_LIMIT_WINDOW=15m`
 - `INQUIRY_RATE_LIMIT_MAX_ATTEMPTS=5`, `INQUIRY_RATE_LIMIT_WINDOW=15m`
+
+### Neon PostgreSQL Production Setup
+1. **Create Neon Project:** Provision a PostgreSQL 16 project in Neon in the same cloud region as your Render backend service.
+2. **Use the Direct Connection Endpoint:** From the Neon connection details, copy the **direct** hostname (`ep-<id>.<region>.aws.neon.tech`) rather than the `-pooler` (PgBouncer transaction-pooling) hostname. Flyway acquires session-level PostgreSQL advisory locks during migrations, which require a direct session connection, and HikariCP already manages application-side pooling.
+3. **Configure Render Environment Variables:** Split the Neon connection string into individual variables (never hardcode or commit credentials):
+   - `SPRING_PROFILES_ACTIVE=prod`
+   - `DB_HOST=<neon-direct-endpoint>`
+   - `DB_PORT=5432`
+   - `DB_NAME=<database-name>`
+   - `DB_USERNAME=<neon-username>`
+   - `DB_PASSWORD=<neon-password>`
+   - `DB_SSL_MODE=require`
+   - `DB_POOL_MAX_SIZE=10`
+   - `DB_POOL_MIN_IDLE=0`
+   - `DB_POOL_MAX_LIFETIME=240000`
+4. **SSL Requirements:** `application-prod.yml` builds `jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=${DB_SSL_MODE:require}` so TLS is always enforced in production.
+5. **HikariCP Tuning for Neon Auto-Suspend:** `minimum-idle: 0` allows Neon's Free Tier compute to scale to zero during inactivity, `max-lifetime: 240000` (4 minutes) recycles connections before Neon's ~5-minute idle suspension, and `connection-timeout: 30000` (30s) accommodates cold compute wake-up latency (~0.5–2s).
+6. **Flyway & Hibernate Validation:** On startup, Flyway automatically validates and executes migrations `V1`–`V14` (`baseline-on-migrate: false`, `validate-on-migrate: true`), followed by Hibernate schema validation (`ddl-auto: validate`).
+7. **Verify Connectivity:** Confirm `GET /actuator/health/readiness` returns HTTP `200` (`{"status":"UP"}`) and startup logs show Flyway migrating cleanly with zero failed checksums.
+8. **Security Considerations:** Never disable `DB_SSL_MODE=require`, never commit `.env` files, and never expose database credentials in `NEXT_PUBLIC_*` frontend variables.
 
 ### Frontend Variables
 - **Build-time public variables** (`NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SITE_URL`): exposed to browser code; never store credentials here.

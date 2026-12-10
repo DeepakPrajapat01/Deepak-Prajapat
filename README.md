@@ -122,4 +122,23 @@ docker build `
   -t portfolio-frontend:latest ./frontend
 ```
 
-For production environment separation (`SPRING_PROFILES_ACTIVE=prod`, `SESSION_COOKIE_SECURE=true`, `CORS_ALLOWED_ORIGINS`), CI workflow details (`.github/workflows/ci.yml`), database migration/rollback strategy, backup/restore procedures, and the staging smoke-test checklist, see [DEPLOYMENT_AND_OPERATIONS.md](developer-portfolio-platform-docs/DEPLOYMENT_AND_OPERATIONS.md).
+For production environment separation (`SPRING_PROFILES_ACTIVE=prod`, `SESSION_COOKIE_SECURE=true`, `CORS_ALLOWED_ORIGINS`), Neon PostgreSQL setup (direct endpoint, SSL, HikariCP pool tuning), CI workflow details (`.github/workflows/ci.yml`), database migration/rollback strategy, backup/restore procedures, and the staging smoke-test checklist, see [DEPLOYMENT_AND_OPERATIONS.md](developer-portfolio-platform-docs/DEPLOYMENT_AND_OPERATIONS.md).
+
+### Production Database (Neon PostgreSQL)
+
+Set `SPRING_PROFILES_ACTIVE=prod` and configure Neon's **direct** endpoint (not the `-pooler` endpoint, so Flyway session advisory locks work reliably) with SSL enabled:
+
+```text
+SPRING_PROFILES_ACTIVE=prod
+DB_HOST=<neon-direct-endpoint>
+DB_PORT=5432
+DB_NAME=<database-name>
+DB_USERNAME=<neon-username>
+DB_PASSWORD=<neon-password>
+DB_SSL_MODE=require
+DB_POOL_MAX_SIZE=10
+DB_POOL_MIN_IDLE=0
+DB_POOL_MAX_LIFETIME=240000
+```
+
+Local Docker Compose PostgreSQL (`portfolio-postgres` on port `5433`) and `application-local.yml` remain unaffected.
