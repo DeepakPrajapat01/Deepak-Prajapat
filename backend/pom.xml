@@ -18,6 +18,7 @@
 		<java.version>23</java.version>
 		<maven.compiler.release>23</maven.compiler.release>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<postgresql.version>42.7.12</postgresql.version>
 	</properties>
 
 	<dependencies>
@@ -57,7 +58,7 @@
 		<dependency>
 			<groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
 			<artifactId>owasp-java-html-sanitizer</artifactId>
-			<version>20240325.1</version>
+			<version>20260101.1</version>
 		</dependency>
 		<dependency>
 			<groupId>software.amazon.awssdk</groupId>
